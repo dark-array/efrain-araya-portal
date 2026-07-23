@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — Gestión de nóminas (Desktop / Web)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --panel-2: #17211d;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --accent-soft: rgba(212, 162, 76, 0.14);
+      --teal: #4aa58d;
+      --teal-soft: rgba(74, 165, 141, 0.14);
+      --danger: #d36e65;
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 5%, rgba(74, 165, 141, 0.12), transparent 28rem),
+        var(--bg);
+      font-family: var(--font-body);
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 18, 16, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.3);
+    }
+
+    h1 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+
+    .safe-note { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.74rem; }
+    .safe-note strong { color: var(--teal); }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .back-link:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+
+    .app {
+      width: min(1440px, calc(100% - 2rem));
+      margin: 1.25rem auto 2.5rem;
+    }
+
+    /* steps header */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+    .step-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--muted);
+      background: var(--panel);
+    }
+
+    .step-tab.is-active {
+      color: var(--ink);
+      border-color: rgba(212, 162, 76, 0.5);
+      background: var(--accent-soft);
+    }
+
+    .step-tab.is-done { border-color: rgba(74, 165, 141, 0.45); }
+    .step-tab.is-done .step-num { color: var(--teal); background: var(--teal-soft); border-color: rgba(74, 165, 141, 0.4); }
+
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 1.65rem;
+      height: 1.65rem;
+      flex: none;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.4);
+    }
+
+    .step-tab b { display: block; font-size: 0.8rem; }
+    .step-tab small { color: var(--muted); font-size: 0.66rem; }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1080px) {
+      .grid { grid-template-columns: 1.05fr 0.95fr 1.2fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .panel-head i { color: var(--teal); }
+    .panel-head h3 { margin: 0; font-family: var(--font-display); font-size: 0.95rem; flex: 1; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.18rem 0.55rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .pill.ok { color: var(--teal); background: var(--teal-soft); border-color: rgba(74, 165, 141, 0.4); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { color: #241804; background: var(--accent); }
+    .btn-teal { color: #08251d; background: var(--teal); }
+    .btn-block { width: 100%; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.32rem 0.45rem;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.38rem 0.45rem;
+      border-bottom: 1px solid rgba(232, 240, 235, 0.06);
+      white-space: nowrap;
+    }
+
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 0.76rem;
+      padding: 0.9rem 0.4rem;
+      text-align: center;
+      border: 1px dashed rgba(232, 240, 235, 0.15);
+      border-radius: 11px;
+    }
+
+    .tag-holiday {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      padding: 0.12rem 0.35rem;
+      margin-left: 0.3rem;
+    }
+
+    /* config */
+    .cfg-group { display: grid; gap: 0.45rem; margin-bottom: 0.9rem; }
+
+    .cfg-label {
+      font-size: 0.66rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+    }
+
+    .rate-row {
+      display: grid;
+      grid-template-columns: 1fr 6.5rem;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+    }
+
+    .rate-row small { display: block; color: var(--muted); font-size: 0.64rem; }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+    }
+
+    .day-check {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      font-size: 0.72rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-check input { accent-color: var(--accent); }
+    .day-check.is-holiday { border-color: rgba(212, 162, 76, 0.5); background: var(--accent-soft); }
+
+    /* results */
+    .total-row td {
+      border-top: 1px solid var(--line);
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .status-cell { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; }
+    .status-cell.pending { color: var(--muted); }
+    .status-cell.processing i { color: var(--accent); animation: spin 0.8s linear infinite; }
+    .status-cell.paid { color: var(--teal); font-weight: 700; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .erp-log {
+      list-style: none;
+      margin: 0.8rem 0 0;
+      padding: 0;
+      display: grid;
+      gap: 0.35rem;
+      max-height: 10rem;
+      overflow-y: auto;
+    }
+
+    .erp-log li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid rgba(232, 240, 235, 0.07);
+      border-radius: 9px;
+      background: var(--panel-2);
+      animation: pop-in 0.25s ease;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(-0.35rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .erp-log i { color: var(--teal); }
+    .erp-log .ref { margin-left: auto; color: var(--muted); font-size: 0.64rem; letter-spacing: 0.06em; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.6rem;
+      transform: translateX(-50%) translateY(1rem);
+      background: #1e2823;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.78rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translateX(-50%); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><i class="bi bi-cash-stack"></i></span>
+      <div>
+        <h1 data-i18n="page.h1">Gestión de nóminas — Reloj de marcas + ERP</h1>
+        <p class="safe-note" data-i18n="page.note">Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.</p>
+      </div>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" data-i18n="page.back" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);">&larr; Volver al portafolio</a>
+  </header>
+
+  <main class="app">
+    <div class="steps">
+      <div class="step-tab is-active" id="stepTab1">
+        <span class="step-num">1</span>
+        <span><b data-i18n="step1.title">Reloj de marcas</b><small data-i18n="step1.sub">Importar marcas del período</small></span>
+      </div>
+      <div class="step-tab" id="stepTab2">
+        <span class="step-num">2</span>
+        <span><b data-i18n="step2.title">Configuración y cálculo</b><small data-i18n="step2.sub">Jornada, franjas y feriados</small></span>
+      </div>
+      <div class="step-tab" id="stepTab3">
+        <span class="step-num">3</span>
+        <span><b data-i18n="step3.title">Pago de nómina</b><small data-i18n="step3.sub">Ejecución vía ERP</small></span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Step 1: time clock -->
+      <section class="panel">
+        <div class="panel-head">
+          <i class="bi bi-stopwatch"></i>
+          <h3 data-i18n="clock.title">Reloj de marcas</h3>
+          <span class="pill" id="clockPill" data-i18n="clock.disconnected">Sin conexión</span>
+        </div>
+        <button class="btn btn-gold btn-block" id="btnImport" type="button" data-i18n="clock.import">
+          <i class="bi bi-cloud-download"></i> Importar marcas
+        </button>
+        <div id="punchesWrap" style="margin-top: 0.8rem;">
+          <p class="empty-note" id="punchesEmpty" data-i18n="clock.empty">Importa las marcas del reloj para comenzar.</p>
+          <table id="punchesTable" hidden>
+            <thead>
+              <tr>
+                <th data-i18n="clock.thEmployee">Colaborador</th>
+                <th data-i18n="clock.thDay">Día</th>
+                <th data-i18n="clock.thIn">Entrada</th>
+                <th data-i18n="clock.thOut">Salida</th>
+              </tr>
+            </thead>
+            <tbody id="punchesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Step 2: config -->
+      <section class="panel">
+        <div class="panel-head">
+          <i class="bi bi-sliders"></i>
+          <h3 data-i18n="cfg.title">Configuración</h3>
+        </div>
+
+        <div class="cfg-group">
+          <span class="cfg-label" data-i18n="cfg.shift">Jornada laboral</span>
+          <select id="cfgShift">
+            <option value="8" data-i18n="cfg.shiftDay">Diurna — 8 h ordinarias</option>
+            <option value="7" data-i18n="cfg.shiftMixed">Mixta — 7 h ordinarias</option>
+            <option value="6" data-i18n="cfg.shiftNight">Nocturna — 6 h ordinarias</option>
+          </select>
+        </div>
+
+        <div class="cfg-group">
+          <span class="cfg-label" data-i18n="cfg.rates">Franjas y tarifas</span>
+          <div class="rate-row">
+            <span data-i18n="cfg.rateBase">Hora ordinaria (₡)<small data-i18n="cfg.rateBaseSub">Tarifa base por hora</small></span>
+            <input type="number" id="cfgRate" value="2500" min="0" step="50" />
+          </div>
+          <div class="rate-row">
+            <span data-i18n="cfg.rateOt">Hora extra (multiplicador)<small data-i18n="cfg.rateOtSub">Sobre la tarifa base</small></span>
+            <input type="number" id="cfgOt" value="1.5" min="1" step="0.25" />
+          </div>
+          <div class="rate-row">
+            <span data-i18n="cfg.rateHol">Feriado / libre de ley (multiplicador)<small data-i18n="cfg.rateHolSub">Aplica a todas las horas del día</small></span>
+            <input type="number" id="cfgHol" value="2" min="1" step="0.5" />
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <span class="cfg-label" data-i18n="cfg.holidays">Feriados y libres de ley</span>
+          <div class="days" id="daysWrap"></div>
+        </div>
+
+        <button class="btn btn-teal btn-block" id="btnProcess" type="button" disabled data-i18n="cfg.process">
+          <i class="bi bi-cpu"></i> Procesar nómina
+        </button>
+      </section>
+
+      <!-- Step 3: results + ERP -->
+      <section class="panel">
+        <div class="panel-head">
+          <i class="bi bi-cash-stack"></i>
+          <h3 data-i18n="pay.title">Nómina calculada</h3>
+          <span class="pill" id="erpPill" data-i18n="pay.erpIdle">ERP en espera</span>
+        </div>
+
+        <p class="empty-note" id="payEmpty" data-i18n="pay.empty">Procesa la nómina para ver el detalle por colaborador.</p>
+
+        <table id="payTable" hidden>
+          <thead>
+            <tr>
+              <th data-i18n="pay.thEmployee">Colaborador</th>
+              <th class="num" data-i18n="pay.thDays">Días</th>
+              <th class="num" data-i18n="pay.thOrd">H. ord.</th>
+              <th class="num" data-i18n="pay.thOt">H. extra</th>
+              <th class="num" data-i18n="pay.thHol">H. feriado</th>
+              <th class="num" data-i18n="pay.thTotal">A pagar</th>
+              <th data-i18n="pay.thStatus">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="payBody"></tbody>
+          <tfoot id="payFoot"></tfoot>
+        </table>
+
+        <div style="margin-top: 0.9rem;">
+          <button class="btn btn-gold btn-block" id="btnPay" type="button" disabled data-i18n="pay.send">
+            <i class="bi bi-bank"></i> Ejecutar pagos en el ERP
+          </button>
+        </div>
+
+        <ul class="erp-log" id="erpLog"></ul>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) window.location.reload();
+    });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — Payroll management (Desktop / Web)",
+        "page.h1": "Payroll management — Time clock + ERP",
+        "page.note": "Illustrative demo with <strong>fictitious data</strong>. Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.",
+        "page.back": "&larr; Back to portfolio",
+        "step1.title": "Time clock",
+        "step1.sub": "Import period punches",
+        "step2.title": "Setup and calculation",
+        "step2.sub": "Shift, rate bands, and holidays",
+        "step3.title": "Payroll payment",
+        "step3.sub": "Execution via ERP",
+        "clock.title": "Time clock",
+        "clock.disconnected": "Offline",
+        "clock.connected": "Connected",
+        "clock.import": '<i class="bi bi-cloud-download"></i> Import punches',
+        "clock.importing": '<i class="bi bi-arrow-repeat"></i> Reading clock...',
+        "clock.empty": "Import the time-clock punches to get started.",
+        "clock.thEmployee": "Employee",
+        "clock.thDay": "Day",
+        "clock.thIn": "In",
+        "clock.thOut": "Out",
+        "cfg.title": "Setup",
+        "cfg.shift": "Work shift",
+        "cfg.shiftDay": "Day shift — 8 ordinary hours",
+        "cfg.shiftMixed": "Mixed shift — 7 ordinary hours",
+        "cfg.shiftNight": "Night shift — 6 ordinary hours",
+        "cfg.rates": "Rate bands",
+        "cfg.rateBase": "Ordinary hour (₡)<small>Base hourly rate</small>",
+        "cfg.rateOt": "Overtime (multiplier)<small>Applied over the base rate</small>",
+        "cfg.rateHol": "Holiday / statutory day off (multiplier)<small>Applies to all hours that day</small>",
+        "cfg.holidays": "Holidays and statutory days off",
+        "cfg.process": '<i class="bi bi-cpu"></i> Process payroll',
+        "pay.title": "Calculated payroll",
+        "pay.erpIdle": "ERP standing by",
+        "pay.erpPaying": "Sending to ERP",
+        "pay.erpDone": "Payments executed",
+        "pay.empty": "Process the payroll to see the per-employee breakdown.",
+        "pay.thEmployee": "Employee",
+        "pay.thDays": "Days",
+        "pay.thOrd": "Ord. hrs",
+        "pay.thOt": "OT hrs",
+        "pay.thHol": "Hol. hrs",
+        "pay.thTotal": "To pay",
+        "pay.thStatus": "Status",
+        "pay.total": "Total payroll",
+        "pay.send": '<i class="bi bi-bank"></i> Execute payments in ERP',
+        "pay.sending": '<i class="bi bi-arrow-repeat"></i> Executing payments...',
+        "status.pending": "Pending",
+        "status.processing": "Processing",
+        "status.paid": "Paid",
+        "toast.imported": n => `${n} punches imported from the time clock`,
+        "toast.processed": "Payroll calculated with the current setup",
+        "toast.paid": n => `${n} payments executed through the ERP`,
+        "log.paid": name => `Payment sent — ${name}`,
+        "holiday.tag": "HOLIDAY",
+        locale: "en-US",
+        days: ["Mon 13", "Tue 14", "Wed 15", "Thu 16", "Fri 17", "Sat 18"]
+      },
+      es: {
+        "page.title": "Demo — Gestión de nóminas (Desktop / Web)",
+        "page.h1": "Gestión de nóminas — Reloj de marcas + ERP",
+        "page.note": "Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "page.back": "&larr; Volver al portafolio",
+        "step1.title": "Reloj de marcas",
+        "step1.sub": "Importar marcas del período",
+        "step2.title": "Configuración y cálculo",
+        "step2.sub": "Jornada, franjas y feriados",
+        "step3.title": "Pago de nómina",
+        "step3.sub": "Ejecución vía ERP",
+        "clock.title": "Reloj de marcas",
+        "clock.disconnected": "Sin conexión",
+        "clock.connected": "Conectado",
+        "clock.import": '<i class="bi bi-cloud-download"></i> Importar marcas',
+        "clock.importing": '<i class="bi bi-arrow-repeat"></i> Leyendo reloj...',
+        "clock.empty": "Importa las marcas del reloj para comenzar.",
+        "clock.thEmployee": "Colaborador",
+        "clock.thDay": "Día",
+        "clock.thIn": "Entrada",
+        "clock.thOut": "Salida",
+        "cfg.title": "Configuración",
+        "cfg.shift": "Jornada laboral",
+        "cfg.shiftDay": "Diurna — 8 h ordinarias",
+        "cfg.shiftMixed": "Mixta — 7 h ordinarias",
+        "cfg.shiftNight": "Nocturna — 6 h ordinarias",
+        "cfg.rates": "Franjas y tarifas",
+        "cfg.rateBase": "Hora ordinaria (₡)<small>Tarifa base por hora</small>",
+        "cfg.rateOt": "Hora extra (multiplicador)<small>Sobre la tarifa base</small>",
+        "cfg.rateHol": "Feriado / libre de ley (multiplicador)<small>Aplica a todas las horas del día</small>",
+        "cfg.holidays": "Feriados y libres de ley",
+        "cfg.process": '<i class="bi bi-cpu"></i> Procesar nómina',
+        "pay.title": "Nómina calculada",
+        "pay.erpIdle": "ERP en espera",
+        "pay.erpPaying": "Enviando al ERP",
+        "pay.erpDone": "Pagos ejecutados",
+        "pay.empty": "Procesa la nómina para ver el detalle por colaborador.",
+        "pay.thEmployee": "Colaborador",
+        "pay.thDays": "Días",
+        "pay.thOrd": "H. ord.",
+        "pay.thOt": "H. extra",
+        "pay.thHol": "H. feriado",
+        "pay.thTotal": "A pagar",
+        "pay.thStatus": "Estado",
+        "pay.total": "Total de nómina",
+        "pay.send": '<i class="bi bi-bank"></i> Ejecutar pagos en el ERP',
+        "pay.sending": '<i class="bi bi-arrow-repeat"></i> Ejecutando pagos...',
+        "status.pending": "Pendiente",
+        "status.processing": "Procesando",
+        "status.paid": "Pagado",
+        "toast.imported": n => `${n} marcas importadas del reloj`,
+        "toast.processed": "Nómina calculada con la configuración actual",
+        "toast.paid": n => `${n} pagos ejecutados a través del ERP`,
+        "log.paid": name => `Pago enviado — ${name}`,
+        "holiday.tag": "FERIADO",
+        locale: "es-CR",
+        days: ["Lun 13", "Mar 14", "Mié 15", "Jue 16", "Vie 17", "Sáb 18"]
+      },
+      pt: {
+        "page.title": "Demo — Gestão de folha de pagamento (Desktop / Web)",
+        "page.h1": "Gestão de folha — Relógio de ponto + ERP",
+        "page.note": "Demo ilustrativa com <strong>dados fictícios</strong>. Representação próxima ao projeto real; não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "page.back": "&larr; Voltar ao portfólio",
+        "step1.title": "Relógio de ponto",
+        "step1.sub": "Importar marcações do período",
+        "step2.title": "Configuração e cálculo",
+        "step2.sub": "Jornada, faixas e feriados",
+        "step3.title": "Pagamento da folha",
+        "step3.sub": "Execução via ERP",
+        "clock.title": "Relógio de ponto",
+        "clock.disconnected": "Sem conexão",
+        "clock.connected": "Conectado",
+        "clock.import": '<i class="bi bi-cloud-download"></i> Importar marcações',
+        "clock.importing": '<i class="bi bi-arrow-repeat"></i> Lendo relógio...',
+        "clock.empty": "Importe as marcações do relógio para começar.",
+        "clock.thEmployee": "Colaborador",
+        "clock.thDay": "Dia",
+        "clock.thIn": "Entrada",
+        "clock.thOut": "Saída",
+        "cfg.title": "Configuração",
+        "cfg.shift": "Jornada de trabalho",
+        "cfg.shiftDay": "Diurna — 8 h ordinárias",
+        "cfg.shiftMixed": "Mista — 7 h ordinárias",
+        "cfg.shiftNight": "Noturna — 6 h ordinárias",
+        "cfg.rates": "Faixas e tarifas",
+        "cfg.rateBase": "Hora ordinária (₡)<small>Tarifa base por hora</small>",
+        "cfg.rateOt": "Hora extra (multiplicador)<small>Sobre a tarifa base</small>",
+        "cfg.rateHol": "Feriado / folga legal (multiplicador)<small>Aplica-se a todas as horas do dia</small>",
+        "cfg.holidays": "Feriados e folgas legais",
+        "cfg.process": '<i class="bi bi-cpu"></i> Processar folha',
+        "pay.title": "Folha calculada",
+        "pay.erpIdle": "ERP em espera",
+        "pay.erpPaying": "Enviando ao ERP",
+        "pay.erpDone": "Pagamentos executados",
+        "pay.empty": "Processe a folha para ver o detalhe por colaborador.",
+        "pay.thEmployee": "Colaborador",
+        "pay.thDays": "Dias",
+        "pay.thOrd": "H. ord.",
+        "pay.thOt": "H. extra",
+        "pay.thHol": "H. feriado",
+        "pay.thTotal": "A pagar",
+        "pay.thStatus": "Status",
+        "pay.total": "Total da folha",
+        "pay.send": '<i class="bi bi-bank"></i> Executar pagamentos no ERP',
+        "pay.sending": '<i class="bi bi-arrow-repeat"></i> Executando pagamentos...',
+        "status.pending": "Pendente",
+        "status.processing": "Processando",
+        "status.paid": "Pago",
+        "toast.imported": n => `${n} marcações importadas do relógio`,
+        "toast.processed": "Folha calculada com a configuração atual",
+        "toast.paid": n => `${n} pagamentos executados através do ERP`,
+        "log.paid": name => `Pagamento enviado — ${name}`,
+        "holiday.tag": "FERIADO",
+        locale: "pt-BR",
+        days: ["Seg 13", "Ter 14", "Qua 15", "Qui 16", "Sex 17", "Sáb 18"]
+      }
+    };
+
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (T[k]) el.innerHTML = T[k];
+    });
+
+    const EMPLOYEES = ["María Solís", "José Vargas", "Ana Rojas", "Carlos Mora"];
+
+    // Marcas ficticias: [empleado][día] = { in, out } (null = no trabajó)
+    const PUNCHES = [
+      [{ i: "07:02", o: "16:05" }, { i: "06:58", o: "16:01" }, { i: "07:05", o: "18:32" }, { i: "07:00", o: "16:00" }, { i: "07:03", o: "16:04" }, null],
+      [{ i: "07:00", o: "17:45" }, { i: "07:04", o: "16:02" }, { i: "06:57", o: "16:00" }, null, { i: "07:01", o: "18:10" }, { i: "07:00", o: "12:02" }],
+      [{ i: "06:55", o: "16:00" }, { i: "07:02", o: "16:03" }, { i: "07:00", o: "16:01" }, { i: "07:03", o: "17:30" }, { i: "07:00", o: "16:02" }, null],
+      [null, { i: "07:06", o: "16:04" }, { i: "07:01", o: "16:00" }, { i: "07:00", o: "16:05" }, { i: "06:59", o: "18:45" }, { i: "07:02", o: "12:00" }]
+    ];
+
+    let imported = false;
+    let calculated = null;
+    let paying = false;
+    let holidays = new Set([3]); // jueves marcado por defecto
+
+    const $ = id => document.getElementById(id);
+    const fmt = n => "₡" + Math.round(n).toLocaleString(T.locale);
+    const toHours = s => { const [h, m] = s.split(":").map(Number); return h + m / 60; };
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("is-visible");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => t.classList.remove("is-visible"), 2400);
+    }
+
+    /* ---------- Días / feriados ---------- */
+    function renderDays() {
+      $("daysWrap").innerHTML = T.days.map((d, idx) => `
+        <label class="day-check ${holidays.has(idx) ? "is-holiday" : ""}">
+          <input type="checkbox" data-day="${idx}" ${holidays.has(idx) ? "checked" : ""} />
+          <span>${d}</span>
+        </label>`).join("");
+    }
+
+    $("daysWrap").addEventListener("change", e => {
+      const cb = e.target.closest("[data-day]");
+      if (!cb) return;
+      const d = Number(cb.dataset.day);
+      cb.checked ? holidays.add(d) : holidays.delete(d);
+      renderDays();
+      if (imported && calculated) process(); // recalcular en vivo si ya había cálculo
+    });
+
+    /* ---------- Paso 1: importar marcas ---------- */
+    $("btnImport").addEventListener("click", () => {
+      if (imported) return;
+      const btn = $("btnImport");
+      btn.disabled = true;
+      btn.innerHTML = T["clock.importing"];
+
+      setTimeout(() => {
+        imported = true;
+        let count = 0;
+        $("punchesBody").innerHTML = EMPLOYEES.map((name, ei) =>
+          PUNCHES[ei].map((p, di) => {
+            if (!p) return "";
+            count++;
+            return `
+            <tr>
+              <td>${name}</td>
+              <td>${T.days[di]}${holidays.has(di) ? `<span class="tag-holiday">${T["holiday.tag"]}</span>` : ""}</td>
+              <td>${p.i}</td>
+              <td>${p.o}</td>
+            </tr>`;
+          }).join("")
+        ).join("");
+
+        $("punchesEmpty").hidden = true;
+        $("punchesTable").hidden = false;
+        $("clockPill").textContent = T["clock.connected"];
+        $("clockPill").classList.add("ok");
+        $("btnProcess").disabled = false;
+        $("stepTab1").classList.remove("is-active");
+        $("stepTab1").classList.add("is-done");
+        $("stepTab2").classList.add("is-active");
+        btn.innerHTML = T["clock.import"];
+        showToast(T["toast.imported"](count));
+      }, 900);
+    });
+
+    /* ---------- Paso 2: cálculo ---------- */
+    function process() {
+      const shift = Number($("cfgShift").value);
+      const rate = Number($("cfgRate").value) || 0;
+      const otMult = Number($("cfgOt").value) || 1;
+      const holMult = Number($("cfgHol").value) || 1;
+
+      calculated = EMPLOYEES.map((name, ei) => {
+        let days = 0, ord = 0, ot = 0, hol = 0, pay = 0;
+        PUNCHES[ei].forEach((p, di) => {
+          if (!p) return;
+          days++;
+          const hours = toHours(p.o) - toHours(p.i);
+          if (holidays.has(di)) {
+            hol += hours;
+            pay += hours * rate * holMult;
+          } else {
+            const o = Math.min(hours, shift);
+            const x = Math.max(0, hours - shift);
+            ord += o;
+            ot += x;
+            pay += o * rate + x * rate * otMult;
+          }
+        });
+        return { name, days, ord, ot, hol, pay, status: "pending" };
+      });
+
+      renderPay();
+      $("btnPay").disabled = false;
+      $("stepTab2").classList.add("is-done");
+      $("stepTab3").classList.add("is-active");
+    }
+
+    $("btnProcess").addEventListener("click", () => {
+      process();
+      showToast(T["toast.processed"]);
+    });
+
+    ["cfgShift", "cfgRate", "cfgOt", "cfgHol"].forEach(id => {
+      $(id).addEventListener("change", () => { if (calculated) process(); });
+    });
+
+    function statusCell(s) {
+      if (s === "paid") return `<span class="status-cell paid"><i class="bi bi-check-circle-fill"></i> ${T["status.paid"]}</span>`;
+      if (s === "processing") return `<span class="status-cell processing"><i class="bi bi-arrow-repeat"></i> ${T["status.processing"]}</span>`;
+      return `<span class="status-cell pending"><i class="bi bi-clock"></i> ${T["status.pending"]}</span>`;
+    }
+
+    function renderPay() {
+      $("payEmpty").hidden = true;
+      $("payTable").hidden = false;
+
+      $("payBody").innerHTML = calculated.map((r, idx) => `
+        <tr data-idx="${idx}">
+          <td>${r.name}</td>
+          <td class="num">${r.days}</td>
+          <td class="num">${r.ord.toFixed(1)}</td>
+          <td class="num">${r.ot.toFixed(1)}</td>
+          <td class="num">${r.hol.toFixed(1)}</td>
+          <td class="num">${fmt(r.pay)}</td>
+          <td>${statusCell(r.status)}</td>
+        </tr>`).join("");
+
+      const total = calculated.reduce((s, r) => s + r.pay, 0);
+      $("payFoot").innerHTML = `
+        <tr class="total-row">
+          <td colspan="5">${T["pay.total"]}</td>
+          <td class="num">${fmt(total)}</td>
+          <td></td>
+        </tr>`;
+    }
+
+    /* ---------- Paso 3: pagos ERP ---------- */
+    $("btnPay").addEventListener("click", () => {
+      if (!calculated || paying) return;
+      paying = true;
+      $("btnPay").disabled = true;
+      $("btnPay").innerHTML = T["pay.sending"];
+      $("erpPill").textContent = T["pay.erpPaying"];
+
+      calculated.forEach((r, idx) => {
+        setTimeout(() => {
+          r.status = "processing";
+          renderPay();
+
+          setTimeout(() => {
+            r.status = "paid";
+            renderPay();
+            const ref = "ERP-2026-" + String(4200 + idx * 7);
+            $("erpLog").insertAdjacentHTML("afterbegin", `
+              <li>
+                <i class="bi bi-bank"></i>
+                <span>${T["log.paid"](r.name)}</span>
+                <span class="ref">${ref}</span>
+              </li>`);
+          }, 420);
+        }, idx * 650);
+      });
+
+      setTimeout(() => {
+        paying = false;
+        $("btnPay").innerHTML = T["pay.send"];
+        $("erpPill").textContent = T["pay.erpDone"];
+        $("erpPill").classList.add("ok");
+        $("stepTab3").classList.add("is-done");
+        showToast(T["toast.paid"](calculated.length));
+      }, calculated.length * 650 + 700);
+    });
+
+    renderDays();
+  </script>
+</body>
+</html>

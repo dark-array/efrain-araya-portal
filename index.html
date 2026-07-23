@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Efrain Araya Fuentes — Mid / Semi-Sr Tech Lead. .NET, C#, Azure, SQL Server." />
+  <title>Efrain Araya | Semi-Sr Tech Lead</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=26" />
+</head>
+<body>
+  <div id="top" class="page-top" tabindex="-1"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="site-bar">
+    <a class="logo" href="#top">EA</a>
+    <div class="bar-end">
+      <nav class="nav" id="nav">
+        <a href="#stack">Stack</a>
+        <a href="#sobre-mi" data-i18n="nav.about">About</a>
+        <a href="#proyectos" data-i18n="nav.projects">Projects</a>
+        <a href="#experiencia" data-i18n="nav.experience">Experience</a>
+        <a href="#contacto" class="nav-cta" data-i18n="nav.contact">Contact</a>
+      </nav>
+      <div class="lang-menu">
+        <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Change language">
+          <img class="lang-flag lang-flag-current" src="https://flagcdn.com/w40/gb.png" alt="" />
+          <span class="lang-current">EN</span>
+          <i class="bi bi-chevron-down lang-caret" aria-hidden="true"></i>
+        </button>
+        <ul class="lang-list" role="listbox" aria-label="Languages">
+          <li>
+            <button type="button" data-lang="en" role="option" aria-selected="true">
+              <img class="lang-flag" src="https://flagcdn.com/w40/gb.png" alt="" />
+              <span class="lang-name">English</span>
+              <i class="bi bi-check2" aria-hidden="true"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-lang="es" role="option" aria-selected="false">
+              <img class="lang-flag" src="https://flagcdn.com/w40/es.png" alt="" />
+              <span class="lang-name">Español</span>
+              <i class="bi bi-check2" aria-hidden="true"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-lang="pt" role="option" aria-selected="false">
+              <img class="lang-flag" src="https://flagcdn.com/w40/br.png" alt="" />
+              <span class="lang-name">Português</span>
+              <i class="bi bi-check2" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="hero-eyebrow reveal">Costa Rica</p>
+        <div class="hero-identity reveal">
+          <img
+            class="hero-avatar"
+            src="assets/avatar.jpg"
+            alt="Efrain Araya Fuentes"
+            width="88"
+            height="88"
+            decoding="async"
+          />
+          <h1 class="hero-name">Efrain Araya Fuentes</h1>
+        </div>
+        <p class="hero-line reveal" data-i18n="hero.line">
+          I build software that earns trust in production — and teams that deliver on time.
+        </p>
+        <p class="hero-sub reveal">
+          Mid / Semi-Sr Tech Lead · .NET · C# · Azure · SQL Server
+        </p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#proyectos" data-i18n="hero.ctaProjects">View projects</a>
+          <a class="btn btn-ghost" href="#contacto" data-i18n="hero.ctaContact">Let's talk</a>
+        </div>
+      </div>
+      <a class="scroll-hint" href="#stack" aria-label="Scroll down">
+        <span></span>
+      </a>
+    </section>
+
+    <section class="section section-alt" id="stack">
+      <div class="container">
+        <div class="section-title section-title-stack reveal">
+          <p class="section-label" data-i18n="stack.label">Technologies</p>
+          <div class="section-title-row">
+            <h2 data-i18n="stack.title">My stack</h2>
+            <p class="stack-intro" data-i18n="stack.intro">
+              Technologies I master, with proven production experience — ready to
+              implement them where they're still missing.
+            </p>
+          </div>
+        </div>
+
+        <div class="stack-board">
+          <div class="stack-group reveal">
+            <div class="stack-group-label">
+              <i class="bi bi-code-slash" aria-hidden="true"></i>
+              <h3>Backend &amp; apps</h3>
+            </div>
+            <ul class="tech-grid">
+              <li class="tech-item">
+                <i class="devicon-csharp-plain colored" aria-hidden="true"></i>
+                <span>C#</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-dotnetcore-plain colored" aria-hidden="true"></i>
+                <span>.NET</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-dotnetcore-plain colored" aria-hidden="true"></i>
+                <span>ASP.NET Core</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-database-fill-gear" aria-hidden="true"></i>
+                <span>EF Core</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-diagram-3-fill" aria-hidden="true"></i>
+                <span>REST API</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-blazor-original colored" aria-hidden="true"></i>
+                <span>Blazor</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-java-plain colored" aria-hidden="true"></i>
+                <span>Java</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-kotlin-plain colored" aria-hidden="true"></i>
+                <span>Kotlin</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-android-plain colored" aria-hidden="true"></i>
+                <span>Android</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="stack-group reveal">
+            <div class="stack-group-label">
+              <i class="bi bi-hdd-stack" aria-hidden="true"></i>
+              <h3 data-i18n="stack.g2">Data</h3>
+            </div>
+            <ul class="tech-grid">
+              <li class="tech-item">
+                <i class="devicon-microsoftsqlserver-plain colored" aria-hidden="true"></i>
+                <span>SQL Server</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-postgresql-plain colored" aria-hidden="true"></i>
+                <span>PostgreSQL</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-filetype-sql" aria-hidden="true"></i>
+                <span>T-SQL</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-oracle-original colored" aria-hidden="true"></i>
+                <span>Oracle</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-diagram-2-fill" aria-hidden="true"></i>
+                <span data-i18n="tech.modeling">Data modeling</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                <span data-i18n="tech.migrations">Migrations</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="stack-group reveal">
+            <div class="stack-group-label">
+              <i class="bi bi-cloud-check" aria-hidden="true"></i>
+              <h3>Cloud &amp; DevOps</h3>
+            </div>
+            <ul class="tech-grid">
+              <li class="tech-item">
+                <i class="devicon-azure-plain colored" aria-hidden="true"></i>
+                <span>Azure</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span>Container Apps</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-key-fill" aria-hidden="true"></i>
+                <span>Key Vault</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-docker-plain colored" aria-hidden="true"></i>
+                <span>Docker</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-azuredevops-plain colored" aria-hidden="true"></i>
+                <span>Azure DevOps</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                <span>CI/CD</span>
+              </li>
+              <li class="tech-item">
+                <i class="devicon-git-plain colored" aria-hidden="true"></i>
+                <span>Git</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                <span>xUnit</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="stack-group reveal">
+            <div class="stack-group-label">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <h3 data-i18n="stack.g4">Leadership &amp; method</h3>
+            </div>
+            <ul class="tech-grid">
+              <li class="tech-item">
+                <i class="bi bi-kanban" aria-hidden="true"></i>
+                <span>Scrum</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-columns-gap" aria-hidden="true"></i>
+                <span>Kanban</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-calculator" aria-hidden="true"></i>
+                <span data-i18n="tech.estimation">Estimation</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                <span data-i18n="tech.docs">Documentation</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                <span data-i18n="tech.clients">Clients</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                <span data-i18n="tech.architecture">Architecture</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="impact reveal">
+          <div>
+            <p class="impact-num" data-count="4">0</p>
+            <p class="impact-label" data-i18n="impact.l1">years building software</p>
+          </div>
+          <div>
+            <p class="impact-num" data-count="10">0</p>
+            <p class="impact-label" data-i18n="impact.l2">enterprise projects delivered</p>
+          </div>
+          <div>
+            <p class="impact-num" data-count="3">0</p>
+            <p class="impact-label" data-i18n="impact.l3">industries: software, agro & manufacturing</p>
+          </div>
+          <div>
+            <p class="impact-num" data-count="50">0</p>
+            <p class="impact-label" data-i18n="impact.l4">% less time on key reports</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sobre-mi">
+      <div class="container">
+        <div class="section-title section-title-about reveal">
+          <p class="section-label" data-i18n="about.label">Who I am</p>
+          <div class="section-title-row">
+            <h2 data-i18n="about.title">Code that supports the business</h2>
+            <p class="about-intro" data-i18n="about.p1">
+              I'm a Mid / Semi-Sr Tech Lead with 4+ years building enterprise
+              systems with .NET, C#, Azure, and SQL Server. I work where code
+              meets business: architecture, estimation, CI/CD, and hands-on
+              implementation.
+            </p>
+          </div>
+        </div>
+
+        <div class="about-layout">
+          <blockquote class="about-quote reveal" data-i18n="about.p2">
+            I care about clean architecture, honest estimates, and software
+            that earns trust in production — not just in demos.
+          </blockquote>
+
+          <ul class="about-pillars">
+            <li class="reveal">
+              <span class="about-icon" aria-hidden="true"><i class="bi bi-rocket-takeoff"></i></span>
+              <strong data-i18n="about.k1">Delivery</strong>
+              <span data-i18n="about.v1">Scope, timelines, testing, and go-live with enterprise clients.</span>
+            </li>
+            <li class="reveal">
+              <span class="about-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+              <strong data-i18n="about.k2">Architecture</strong>
+              <span data-i18n="about.v2">APIs, EF Core, Blazor Server, and SQL models that scale.</span>
+            </li>
+            <li class="reveal">
+              <span class="about-icon" aria-hidden="true"><i class="bi bi-cloud-check"></i></span>
+              <strong>Cloud</strong>
+              <span data-i18n="about.v3">Azure, Container Apps, Key Vault, Azure DevOps, and Docker.</span>
+            </li>
+            <li class="reveal">
+              <span class="about-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+              <strong data-i18n="about.k4">Leadership</strong>
+              <span data-i18n="about.v4">Technical supervision, estimation, and client relationships.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="proyectos">
+      <div class="container">
+        <div class="section-title section-title-projects reveal">
+          <p class="section-label" data-i18n="projects.label">Projects</p>
+          <div class="section-title-row">
+            <h2 data-i18n="projects.title">Work already running in production</h2>
+            <p class="projects-intro" data-i18n="projects.intro">
+              A selection of real initiatives I've worked on: from .NET platforms
+              on Azure to mobile apps and operational automation.
+            </p>
+          </div>
+        </div>
+        <div class="projects">
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-window-stack"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p1.title">Enterprise .NET / Blazor platforms</h3>
+                <span class="project-org">Panda Tech</span>
+              </div>
+              <p data-i18n="p1.desc">
+                Design and development of systems for enterprise clients with
+                ASP.NET Core, Entity Framework Core, REST APIs, and Blazor
+                Server: architecture, SQL Server evolution, and production
+                releases.
+              </p>
+              <ul class="project-tags">
+                <li>.NET</li>
+                <li>Blazor Server</li>
+                <li>EF Core</li>
+                <li>REST API</li>
+                <li>SQL Server</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-rocket-takeoff"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p2.title">CI/CD and Azure deployments</h3>
+                <span class="project-org">Panda Tech</span>
+              </div>
+              <p data-i18n="p2.desc">
+                Pipeline definition, cloud deployments, and continuous delivery
+                practices (Azure DevOps, Docker, Container Apps, Key Vault) to
+                speed up releases and stabilize environments.
+              </p>
+              <ul class="project-tags">
+                <li>Azure</li>
+                <li>Azure DevOps</li>
+                <li>Docker</li>
+                <li>CI/CD</li>
+                <li>Key Vault</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="dash-preview" href="demos/bi-gastos.html" target="_blank" rel="noopener" aria-label="Open interactive BI dashboard demo">
+                <span class="dash-screen" aria-hidden="true">
+                  <span class="dash-kpis">
+                    <i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="dash-main">
+                    <span class="dash-donut"></span>
+                    <span class="dash-bars">
+                      <i style="--h: 62%"></i><i style="--h: 84%"></i><i style="--h: 48%"></i><i style="--h: 92%"></i>
+                      <i style="--h: 70%"></i><i style="--h: 55%"></i><i style="--h: 88%"></i><i style="--h: 66%"></i>
+                    </span>
+                  </span>
+                  <span class="dash-area"></span>
+                  <span class="dash-chips">
+                    <i class="is-gold"></i><i></i><i></i><i class="is-gold"></i>
+                  </span>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p3.title">BI dashboard for expenses &amp; purchasing</h3>
+                <span class="project-org">Fertica S.A.</span>
+              </div>
+              <p data-i18n="p3.desc">
+                BI dashboard on SAP HANA for expenses and purchasing, with live
+                filters for category, dates, price, currency (USD/CRC), service
+                type, and provider.
+              </p>
+              <div class="project-platform">
+                <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
+              </div>
+              <ul class="project-tags">
+                <li>SAP HANA</li>
+                <li>BI</li>
+                <li>Dashboards</li>
+                <li>KPIs</li>
+                <li>Reporting</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/bi-gastos.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="ticket-preview" href="demos/boleta-salida-fertica.html" target="_blank" rel="noopener" aria-label="Open interactive warehouse request demo">
+                <span class="ticket-paper">
+                  <span class="ticket-top">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i>
+                    <b>Warehouse release</b>
+                    <em>Nº 0142</em>
+                  </span>
+                  <span class="ticket-fields"><i></i><i></i><i></i><i></i></span>
+                  <span class="ticket-table">
+                    <i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="ticket-signatures">
+                    <i class="is-approved">Approved</i>
+                    <i>Dispatch</i>
+                    <i>Received</i>
+                  </span>
+                </span>
+                <span class="ticket-flow" aria-hidden="true">
+                  <i class="bi bi-person"></i><b></b>
+                  <i class="bi bi-person-check"></i><b></b>
+                  <i class="bi bi-box-arrow-right"></i>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p4.title">Warehouse release request workflow</h3>
+                <span class="project-org">Fertica S.A.</span>
+              </div>
+              <p data-i18n="p4.desc">
+                Digital warehouse release ticket: the employee requests equipment or
+                materials, the manager approves, and the warehouse dispatches with
+                end-to-end traceability.
+              </p>
+              <div class="project-platform">
+                <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
+                <span class="plat-pill"><i class="bi bi-display"></i> <span data-i18n="plat.desktop">Desktop</span></span>
+                <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
+              </div>
+              <ul class="project-tags">
+                <li>Workflows</li>
+                <li>Approvals</li>
+                <li>Warehouse</li>
+                <li>Traceability</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/boleta-salida-fertica.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="phone-preview" href="demos/inventario-kotlin.html" target="_blank" rel="noopener" aria-label="Open interactive inventory app demo">
+                <span class="phone-mini" aria-hidden="true">
+                  <span class="phone-mini-cam"></span>
+                  <span class="phone-mini-bar">
+                    <i class="bi bi-box-seam"></i>
+                    <b>Inventario</b>
+                  </span>
+                  <span class="phone-mini-modes"><i class="is-active"></i><i></i></span>
+                  <span class="phone-mini-scan">
+                    <span class="phone-mini-barcode"></span>
+                  </span>
+                  <span class="phone-mini-queue">
+                    <i></i><i></i><i></i>
+                  </span>
+                  <span class="phone-mini-btn"></span>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p5.title">Warehouse inventory Android app (Kotlin)</h3>
+                <span class="project-org">Aquafoods / Grupo ACI</span>
+              </div>
+              <p data-i18n="p5.desc">
+                Mobile inventory manager for warehouse entries and exits: barcode
+                scans are stored in a local queue and then processed into the
+                central system — fewer data-entry errors (~60%) and full traceability.
+              </p>
+              <div class="project-platform">
+                <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
+                <span class="plat-pill"><i class="bi bi-phone"></i> <span data-i18n="plat.mobile">Mobile</span></span>
+                <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
+              </div>
+              <ul class="project-tags">
+                <li>Kotlin</li>
+                <li>Android</li>
+                <li>ERP</li>
+                <li data-i18n="tag.inventory">Inventory</li>
+                <li data-i18n="tag.traceability">Traceability</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/inventario-kotlin.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="phone-preview" href="demos/calidad-produccion.html" target="_blank" rel="noopener" aria-label="Open interactive quality control app demo">
+                <span class="phone-mini" aria-hidden="true">
+                  <span class="phone-mini-cam"></span>
+                  <span class="phone-mini-bar">
+                    <i class="bi bi-clipboard2-check"></i>
+                    <b>Calidad</b>
+                  </span>
+                  <span class="phone-mini-people">
+                    <i class="pm-row"><b class="pm-avatar a1"></b><b class="pm-line"></b><b class="pm-dot g"></b></i>
+                    <i class="pm-row"><b class="pm-avatar a2"></b><b class="pm-line"></b><b class="pm-dot g"></b></i>
+                    <i class="pm-row"><b class="pm-avatar a3"></b><b class="pm-line"></b><b class="pm-dot y"></b></i>
+                    <i class="pm-row"><b class="pm-avatar a4"></b><b class="pm-line"></b><b class="pm-dot r"></b></i>
+                  </span>
+                  <span class="phone-mini-btn"></span>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p7.title">Production-line quality app (Java)</h3>
+                <span class="project-org">Aquafoods / Grupo ACI</span>
+              </div>
+              <p data-i18n="p7.desc">
+                Android app for line supervisors: build the day's team in working
+                order, review each worker's output, and log minor or serious defects —
+                with a per-worker traffic light and alerts after repeated serious errors.
+              </p>
+              <div class="project-platform">
+                <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
+                <span class="plat-pill"><i class="bi bi-phone"></i> <span data-i18n="plat.mobile">Mobile</span></span>
+                <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
+              </div>
+              <ul class="project-tags">
+                <li>Java</li>
+                <li>Android</li>
+                <li data-i18n="tag.quality">Quality</li>
+                <li data-i18n="tag.performance">Performance</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/calidad-produccion.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="win-preview" href="demos/nominas-aquafoods.html" target="_blank" rel="noopener" aria-label="Open interactive payroll demo">
+                <span class="win-mini" aria-hidden="true">
+                  <span class="win-mini-bar">
+                    <b class="dot r"></b><b class="dot y"></b><b class="dot g"></b>
+                    <i class="bi bi-cash-stack"></i>
+                  </span>
+                  <span class="win-mini-toolbar"><i></i><i></i><i class="is-gold"></i></span>
+                  <span class="win-mini-table">
+                    <i class="wm-row"><b class="wm-name"></b><b class="wm-cell"></b><b class="wm-amount"></b></i>
+                    <i class="wm-row"><b class="wm-name"></b><b class="wm-cell"></b><b class="wm-amount"></b></i>
+                    <i class="wm-row"><b class="wm-name"></b><b class="wm-cell"></b><b class="wm-amount"></b></i>
+                    <i class="wm-row wm-total"><b class="wm-name"></b><b class="wm-cell"></b><b class="wm-amount"></b></i>
+                  </span>
+                  <span class="win-mini-footer">
+                    <i class="bi bi-stopwatch"></i><b></b><i class="bi bi-bank"></i>
+                  </span>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p8.title">Payroll management with time-clock integration</h3>
+                <span class="project-org">Aquafoods / Grupo ACI</span>
+              </div>
+              <p data-i18n="p8.desc">
+                System that pulls punches from the time clock, calculates pay based on
+                configurable shifts and hourly rate bands — including statutory holidays
+                and days off — and connects to the company ERP to execute payroll payments.
+              </p>
+              <div class="project-platform">
+                <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
+                <span class="plat-pill"><i class="bi bi-display"></i> <span data-i18n="plat.desktop">Desktop</span></span>
+                <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
+              </div>
+              <ul class="project-tags">
+                <li data-i18n="tag.payroll">Payroll</li>
+                <li data-i18n="tag.timeclock">Time clock</li>
+                <li>ERP</li>
+                <li data-i18n="tag.payments">Payments</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/nominas-aquafoods.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="win-preview" href="demos/combustible-mantenimiento.html" target="_blank" rel="noopener" aria-label="Open interactive fuel and maintenance demo">
+                <span class="win-mini" aria-hidden="true">
+                  <span class="win-mini-bar">
+                    <b class="dot r"></b><b class="dot y"></b><b class="dot g"></b>
+                    <i class="bi bi-fuel-pump"></i>
+                  </span>
+                  <span class="fuel-mini-rows">
+                    <i class="fm-row"><span class="fm-icon"><i class="bi bi-truck"></i></span><b class="fm-bar" style="--w: 88%"></b><em class="fm-dot warn"></em></i>
+                    <i class="fm-row"><span class="fm-icon"><i class="bi bi-truck"></i></span><b class="fm-bar" style="--w: 35%"></b><em class="fm-dot"></em></i>
+                    <i class="fm-row"><span class="fm-icon"><i class="bi bi-box-seam"></i></span><b class="fm-bar" style="--w: 92%"></b><em class="fm-dot danger"></em></i>
+                    <i class="fm-row"><span class="fm-icon"><i class="bi bi-lightning-charge"></i></span><b class="fm-bar" style="--w: 22%"></b><em class="fm-dot"></em></i>
+                  </span>
+                  <span class="fuel-mini-wo">
+                    <i class="bi bi-wrench"></i>
+                    <b></b>
+                    <em>OT</em>
+                  </span>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p9.title">Fuel control and asset maintenance</h3>
+                <span class="project-org">Aquafoods / Grupo ACI</span>
+              </div>
+              <p data-i18n="p9.desc">
+                Fuel requests with ERP-loaded fuel types per asset, supervisor approval,
+                and dispatch records with mileage/hours that auto-create preventive work
+                orders by usage. Corrective WOs track man-hours and purchase-order parts —
+                full visibility of fuel and maintenance costs per asset and department.
+              </p>
+              <div class="project-platform">
+                <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
+                <span class="plat-pill"><i class="bi bi-display"></i> <span data-i18n="plat.desktop">Desktop</span></span>
+                <span class="plat-pill"><i class="bi bi-phone"></i> <span data-i18n="plat.mobile">Mobile</span></span>
+                <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
+              </div>
+              <ul class="project-tags">
+                <li data-i18n="tag.fuel">Fuel</li>
+                <li data-i18n="tag.maintenance">Maintenance</li>
+                <li data-i18n="tag.workorders">Work orders</li>
+                <li>ERP</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/combustible-mantenimiento.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-featured reveal">
+            <div class="project-media">
+              <a class="win-preview" href="demos/reportes-aquafoods.html" target="_blank" rel="noopener" aria-label="Open interactive BI and reporting demo">
+                <span class="win-mini" aria-hidden="true">
+                  <span class="win-mini-bar">
+                    <b class="dot r"></b><b class="dot y"></b><b class="dot g"></b>
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                  </span>
+                  <span class="report-mini-kpis">
+                    <i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="report-mini-chart">
+                    <b style="--h: 45%"></b><b style="--h: 62%"></b><b style="--h: 52%"></b>
+                    <b style="--h: 78%"></b><b style="--h: 70%"></b><b style="--h: 88%"></b>
+                  </span>
+                  <span class="report-mini-plats">
+                    <em><i class="bi bi-display"></i></em>
+                    <em><i class="bi bi-phone"></i></em>
+                    <em class="is-print"><i class="bi bi-printer"></i></em>
+                  </span>
+                </span>
+                <span class="project-preview-hint" data-i18n="demo.open">Try interactive demo</span>
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 data-i18n="p6.title">BI and dynamic operational reporting</h3>
+                <span class="project-org">Aquafoods / Grupo ACI</span>
+              </div>
+              <p data-i18n="p6.desc">
+                Mix of BI dashboards with dynamic multi-filters and a
+                drag-and-drop report builder: pick the fields you want, load
+                live SQL data, then print or export.
+              </p>
+              <div class="project-platform">
+                <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
+                <span class="plat-pill"><i class="bi bi-display"></i> <span data-i18n="plat.webDesktop">Web / Desktop</span></span>
+                <span class="plat-pill"><i class="bi bi-phone"></i> <span data-i18n="plat.mobile">Mobile</span></span>
+              </div>
+              <ul class="project-tags">
+                <li>BI</li>
+                <li data-i18n="tag.realtime">Real-time</li>
+                <li data-i18n="tag.reports">Reports</li>
+                <li>SQL</li>
+                <li data-i18n="tag.export">Print / Export</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn btn-ghost btn-sm" href="demos/reportes-aquafoods.html" target="_blank" rel="noopener">
+                  <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  <span data-i18n="demo.open">Try interactive demo</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="experiencia">
+      <div class="container">
+        <div class="section-title reveal">
+          <p class="section-label" data-i18n="exp.label">Career</p>
+          <h2 data-i18n="exp.title">Work experience</h2>
+        </div>
+        <ol class="timeline">
+          <li class="timeline-item is-current reveal">
+            <div class="timeline-rail" aria-hidden="true">
+              <span class="timeline-dot"></span>
+            </div>
+            <div class="timeline-when">
+              <time data-i18n="e1.date">Jul 2025 — Present</time>
+              <span class="status-pill" data-i18n="badge.current">Current</span>
+            </div>
+            <div class="timeline-card">
+              <h3>Mid / Semi-Sr Tech Lead</h3>
+              <p class="company">Panda Tech</p>
+              <ul>
+                <li data-i18n="e1.b1">I lead estimation and planning for enterprise clients.</li>
+                <li data-i18n="e1.b2">I supervise the development team: tasks, follow-up, and quality.</li>
+                <li data-i18n="e1.b3">I define architecture, CI/CD, and deployments on Azure + SQL Server.</li>
+                <li data-i18n="e1.b4">I build with .NET, EF Core, REST APIs, and Blazor Server.</li>
+              </ul>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-rail" aria-hidden="true">
+              <span class="timeline-dot"></span>
+            </div>
+            <div class="timeline-when">
+              <time>Feb 2025 — Jul 2025</time>
+            </div>
+            <div class="timeline-card">
+              <h3 data-i18n="e2.title">IT Supervisor</h3>
+              <p class="company">Fertica S.A.</p>
+              <ul>
+                <li data-i18n="e2.b1">Supervised the IT department and technology projects.</li>
+                <li data-i18n="e2.b2">KPI dashboards + ERP: purchasing decisions improved ~40%.</li>
+                <li data-i18n="e2.b3">Workflow automation: −30% management time.</li>
+              </ul>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-rail" aria-hidden="true">
+              <span class="timeline-dot"></span>
+            </div>
+            <div class="timeline-when">
+              <time data-i18n="e3.date">Sep 2022 — Dec 2024</time>
+              <span class="status-pill status-pill-muted" data-i18n="badge.promotion">Promotion</span>
+            </div>
+            <div class="timeline-card">
+              <h3 data-i18n="e3.title">Software Analyst</h3>
+              <p class="company">Aquafoods / Grupo ACI S.A.</p>
+              <ul>
+                <li data-i18n="e3.b1">Solutions in Java, .NET, and Kotlin with Oracle and SQL Server.</li>
+                <li data-i18n="e3.b2">+30% operational efficiency · +50% data volume without degradation.</li>
+                <li data-i18n="e3.b3">SQL reports: −50% reporting time.</li>
+              </ul>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-rail" aria-hidden="true">
+              <span class="timeline-dot"></span>
+            </div>
+            <div class="timeline-when">
+              <time data-i18n="e4.date">Feb 2022 — Aug 2022</time>
+            </div>
+            <div class="timeline-card">
+              <h3 data-i18n="e4.title">Software Developer</h3>
+              <p class="company">Aquafoods / Grupo ACI S.A.</p>
+              <ul>
+                <li data-i18n="e4.b1">Process automation: −40% execution time.</li>
+                <li data-i18n="e4.b2">Quality Android app (Kotlin): −60% data-entry errors.</li>
+                <li data-i18n="e4.b3">Critical SQL reports for daily operations.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-contact" id="contacto">
+      <div class="container contact-inner reveal">
+        <p class="section-label" data-i18n="contact.label">Contact</p>
+        <h2 data-i18n="contact.title">Shall we build something solid?</h2>
+        <p class="contact-copy" data-i18n="contact.copy">
+          Have a system to improve, a process to automate, or a product to
+          build? Let's talk — reviews, delivery, modernization, and tech
+          leadership.
+        </p>
+        <div class="contact-links">
+          <a class="btn btn-primary" href="mailto:earaya.f01@gmail.com">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <span data-i18n="contact.email">E-mail</span>
+          </a>
+          <a class="btn btn-ghost" href="https://linkedin.com/in/earayaf" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-linkedin" aria-hidden="true"></i>
+            LinkedIn
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/dark-array" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-github" aria-hidden="true"></i>
+            GitHub
+          </a>
+          <a class="btn btn-ghost" href="https://wa.me/50687623735" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            <span data-i18n="contact.whatsapp">WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Efrain Araya Fuentes</p>
+      <a href="#top" data-i18n="footer.top">Back to top</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <img class="lightbox-img" alt="" />
+  </div>
+
+  <script src="script.js?v=28"></script>
+</body>
+</html>

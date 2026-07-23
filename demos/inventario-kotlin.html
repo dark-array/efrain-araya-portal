@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — Inventario de bodega (Android / Kotlin)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --panel-2: #17211d;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --accent-soft: rgba(212, 162, 76, 0.14);
+      --teal: #4aa58d;
+      --teal-soft: rgba(74, 165, 141, 0.14);
+      --danger: #d36e65;
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 5%, rgba(74, 165, 141, 0.12), transparent 28rem),
+        var(--bg);
+      font-family: var(--font-body);
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 18, 16, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.3);
+    }
+
+    h1 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+
+    .safe-note { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.74rem; }
+    .safe-note strong { color: var(--teal); }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .back-link:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+
+    .app {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 1.5rem auto 2.5rem;
+      display: grid;
+      gap: 1.5rem;
+      justify-items: center;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .app { grid-template-columns: auto 1fr; }
+    }
+
+    /* ---------- Phone frame ---------- */
+    .phone-wrap { position: relative; padding: 0 0.5rem; }
+
+    .phone {
+      position: relative;
+      width: 21rem;
+      max-width: calc(100vw - 3rem);
+      border-radius: 2.6rem;
+      padding: 0.55rem;
+      background: linear-gradient(160deg, #2a332f, #101512);
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(232, 240, 235, 0.08);
+    }
+
+    /* side buttons */
+    .phone::before,
+    .phone::after {
+      content: "";
+      position: absolute;
+      right: -0.28rem;
+      width: 0.28rem;
+      border-radius: 0 4px 4px 0;
+      background: #222a26;
+    }
+    .phone::before { top: 7rem; height: 3.4rem; }
+    .phone::after { top: 11rem; height: 1.9rem; }
+
+    .screen {
+      position: relative;
+      overflow: hidden;
+      border-radius: 2.1rem;
+      background: #0e1513;
+      min-height: 38rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1.15rem 0.3rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .statusbar .cam {
+      position: absolute;
+      top: 0.62rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0.62rem;
+      height: 0.62rem;
+      border-radius: 50%;
+      background: #05080a;
+      box-shadow: inset 0 0 0 2px rgba(232, 240, 235, 0.09);
+    }
+
+    .statusbar .icons { display: flex; gap: 0.35rem; }
+
+    .appbar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 1rem;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .appbar i { color: var(--accent); font-size: 1.05rem; }
+
+    .appbar h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      flex: 1;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.62rem;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid rgba(74, 165, 141, 0.35);
+      border-radius: 999px;
+      padding: 0.18rem 0.5rem;
+    }
+
+    .app-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 0.8rem 0.8rem 0.9rem;
+      overflow-y: auto;
+    }
+
+    /* mode toggle */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      padding: 0.28rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.4rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.is-in.is-active { color: #08251d; background: var(--teal); }
+    .mode-btn.is-out.is-active { color: #241804; background: var(--accent); }
+
+    /* scanner */
+    .scan-zone {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 0.8rem 0.9rem;
+      border: 1px dashed rgba(232, 240, 235, 0.22);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .scan-window {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      background: #f3f4ef;
+      padding: 0.7rem 0.9rem 0.55rem;
+      display: grid;
+      justify-items: center;
+      gap: 0.3rem;
+      overflow: hidden;
+    }
+
+    .barcode {
+      width: 100%;
+      height: 2.6rem;
+      background:
+        repeating-linear-gradient(90deg,
+          #101210 0 2px, transparent 2px 5px,
+          #101210 5px 6px, transparent 6px 8px,
+          #101210 8px 12px, transparent 12px 14px,
+          #101210 14px 15px, transparent 15px 19px);
+    }
+
+    .scan-code {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      color: #1a1d1a;
+      font-weight: 600;
+    }
+
+    .laser {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 50%;
+      height: 2px;
+      border-radius: 2px;
+      background: #e3403a;
+      box-shadow: 0 0 8px rgba(227, 64, 58, 0.9);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scan-window.is-scanning .laser { animation: sweep 0.7s ease-in-out; }
+
+    @keyframes sweep {
+      0% { opacity: 0; transform: translateY(-1.4rem); }
+      15% { opacity: 1; }
+      50% { transform: translateY(1.2rem); }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-1.4rem); }
+    }
+
+    .scan-product {
+      min-height: 1rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .scan-product strong { color: var(--ink); }
+    .scan-product i { margin-right: 0.15rem; }
+    .scan-product.is-ok { color: var(--teal); }
+    .scan-product.is-ok strong { color: var(--ink); }
+    .scan-product.is-error { color: var(--danger); }
+    .scan-product.is-error strong { color: var(--danger); }
+
+    .scan-window.is-rejected { animation: reject 0.45s ease; }
+
+    @keyframes reject {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(211, 110, 101, 0); }
+      40% { box-shadow: 0 0 0 3px rgba(211, 110, 101, 0.65); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-scan { color: #241804; background: var(--accent); width: 100%; }
+    .btn-process { color: #08251d; background: var(--teal); width: 100%; }
+
+    /* queue */
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 0.2rem;
+    }
+
+    .queue-count {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.35);
+      border-radius: 999px;
+      padding: 0.1rem 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .queue {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.4rem;
+      min-height: 3rem;
+    }
+
+    .queue-empty {
+      display: grid;
+      place-items: center;
+      gap: 0.3rem;
+      padding: 1rem 0.5rem;
+      color: var(--muted);
+      font-size: 0.76rem;
+      border: 1px dashed rgba(232, 240, 235, 0.15);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .queue-empty i { font-size: 1.3rem; opacity: 0.6; }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      animation: pop-in 0.25s ease;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(-0.4rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .mini-barcode {
+      flex: none;
+      width: 2.6rem;
+      height: 1.6rem;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(90deg,
+          #0e1513 0 1px, #f3f4ef 1px 3px,
+          #0e1513 3px 5px, #f3f4ef 5px 6px,
+          #0e1513 6px 7px, #f3f4ef 7px 10px);
+      border: 2px solid #f3f4ef;
+    }
+
+    .queue-info { flex: 1; min-width: 0; }
+
+    .queue-info b {
+      display: block;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-info small { color: var(--muted); font-size: 0.66rem; letter-spacing: 0.12em; }
+
+    .queue-tag {
+      flex: none;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      border-radius: 6px;
+      padding: 0.18rem 0.4rem;
+    }
+
+    .queue-tag.in { color: var(--teal); background: var(--teal-soft); }
+    .queue-tag.out { color: var(--accent); background: var(--accent-soft); }
+
+    .queue-item .state {
+      flex: none;
+      width: 1.4rem;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .queue-item.is-processing .state i { color: var(--accent); animation: spin 0.8s linear infinite; }
+    .queue-item.is-done { opacity: 0.55; }
+    .queue-item.is-done .state i { color: var(--teal); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .queue-remove {
+      flex: none;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.2rem;
+      line-height: 1;
+    }
+    .queue-remove:hover { color: var(--danger); }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 3.4rem;
+      transform: translateX(-50%) translateY(1rem);
+      background: #1e2823;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.74rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translateX(-50%); }
+
+    .navbar-android {
+      display: flex;
+      justify-content: center;
+      gap: 2.6rem;
+      padding: 0.5rem 0 0.6rem;
+      color: rgba(232, 240, 235, 0.4);
+      font-size: 0.72rem;
+      border-top: 1px solid rgba(232, 240, 235, 0.06);
+    }
+
+    /* ---------- System panel ---------- */
+    .system {
+      width: 100%;
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .panel-head i { color: var(--teal); }
+
+    .panel-head h3 { margin: 0; font-family: var(--font-display); font-size: 0.95rem; }
+
+    .panel-head small { margin-left: auto; color: var(--muted); font-size: 0.7rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td { padding: 0.42rem 0.5rem; border-bottom: 1px solid rgba(232, 240, 235, 0.06); }
+
+    td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    td.status { text-align: right; }
+
+    td .code { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.06em; }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      padding: 0.2rem 0.55rem;
+      white-space: nowrap;
+    }
+
+    .pill.here { color: var(--teal); background: var(--teal-soft); border: 1px solid rgba(74, 165, 141, 0.35); }
+    .pill.pending { color: var(--muted); background: rgba(232, 240, 235, 0.05); border: 1px solid var(--line); }
+
+    tr.flash-in td { animation: flash-teal 1s ease; }
+    tr.flash-out td { animation: flash-gold 1s ease; }
+
+    @keyframes flash-teal { 0% { background: var(--teal-soft); } 100% { background: transparent; } }
+    @keyframes flash-gold { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+
+    .log {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.35rem;
+      max-height: 15rem;
+      overflow-y: auto;
+    }
+
+    .log li {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.76rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid rgba(232, 240, 235, 0.07);
+      border-radius: 9px;
+      background: var(--panel-2);
+      animation: pop-in 0.25s ease;
+    }
+
+    .log .badge { font-size: 0.6rem; font-weight: 800; border-radius: 6px; padding: 0.16rem 0.4rem; }
+    .log .badge.in { color: var(--teal); background: var(--teal-soft); }
+    .log .badge.out { color: var(--accent); background: var(--accent-soft); }
+    .log time { margin-left: auto; color: var(--muted); font-size: 0.66rem; }
+
+    .log-empty { color: var(--muted); font-size: 0.76rem; padding: 0.4rem 0.2rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><i class="bi bi-upc-scan"></i></span>
+      <div>
+        <h1 data-i18n="page.h1">Inventario de bodega — App Android (Kotlin)</h1>
+        <p class="safe-note" data-i18n="page.note">Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.</p>
+      </div>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" data-i18n="page.back" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);">&larr; Volver al portafolio</a>
+  </header>
+
+  <main class="app">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar">
+            <span id="clock">12:00</span>
+            <span class="cam"></span>
+            <span class="icons">
+              <i class="bi bi-wifi"></i>
+              <i class="bi bi-reception-4"></i>
+              <i class="bi bi-battery-full"></i>
+            </span>
+          </div>
+
+          <div class="appbar">
+            <i class="bi bi-box-seam"></i>
+            <h2 data-i18n="app.title">Inventario Bodega</h2>
+            <span class="sync-pill" data-i18n="app.online"><i class="bi bi-cloud-check"></i> En línea</span>
+          </div>
+
+          <div class="app-body">
+            <div class="mode-toggle" role="tablist">
+              <button class="mode-btn is-in is-active" id="modeIn" type="button" data-i18n="mode.in">
+                <i class="bi bi-box-arrow-in-down"></i> Ingreso
+              </button>
+              <button class="mode-btn is-out" id="modeOut" type="button" data-i18n="mode.out">
+                <i class="bi bi-box-arrow-up"></i> Salida
+              </button>
+            </div>
+
+            <div class="scan-zone">
+              <div class="scan-window" id="scanWindow">
+                <span class="barcode"></span>
+                <span class="scan-code" id="scanCode">— — — — — — —</span>
+                <span class="laser"></span>
+              </div>
+              <p class="scan-product" id="scanProduct" data-i18n="scan.idle">Presiona escanear para leer un código</p>
+              <button class="btn btn-scan" id="btnScan" type="button" data-i18n="scan.btn">
+                <i class="bi bi-upc-scan"></i> Escanear código
+              </button>
+            </div>
+
+            <div class="queue-head">
+              <span data-i18n="queue.title">Cola de lecturas</span>
+              <span class="queue-count" id="queueCount">0</span>
+            </div>
+
+            <ul class="queue" id="queue"></ul>
+
+            <button class="btn btn-process" id="btnProcess" type="button" disabled>
+              <i class="bi bi-cloud-upload"></i> Procesar cola
+            </button>
+          </div>
+
+          <div class="navbar-android" aria-hidden="true">
+            <i class="bi bi-caret-left-fill"></i>
+            <i class="bi bi-circle"></i>
+            <i class="bi bi-square"></i>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="system">
+      <div class="panel">
+        <div class="panel-head">
+          <i class="bi bi-hdd-network"></i>
+          <h3 data-i18n="sys.title">Sistema central — Existencias</h3>
+          <small data-i18n="sys.note">Se actualiza al procesar la cola</small>
+        </div>
+        <table>
+          <thead>
+            <tr><th data-i18n="sys.thProduct">Producto · Lote</th><th style="text-align: right;" data-i18n="sys.thStatus">Estado</th></tr>
+          </thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <i class="bi bi-journal-text"></i>
+          <h3 data-i18n="log.title">Movimientos procesados</h3>
+        </div>
+        <ul class="log" id="log">
+          <li class="log-empty" id="logEmpty" data-i18n="log.empty">Aún no hay movimientos. Escanea códigos y procesa la cola.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) window.location.reload();
+    });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — Warehouse inventory (Android / Kotlin)",
+        "page.h1": "Warehouse inventory — Android app (Kotlin)",
+        "page.note": "Illustrative demo with <strong>fictitious data</strong>. Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.",
+        "page.back": "&larr; Back to portfolio",
+        "app.title": "Warehouse Inventory",
+        "app.online": '<i class="bi bi-cloud-check"></i> Online',
+        "mode.in": '<i class="bi bi-box-arrow-in-down"></i> Inbound',
+        "mode.out": '<i class="bi bi-box-arrow-up"></i> Outbound',
+        "scan.idle": "Press scan to read a code",
+        "scan.btn": '<i class="bi bi-upc-scan"></i> Scan code',
+        "queue.title": "Scan queue",
+        "queue.empty": "The queue is empty.<br />Scans are stored here before being sent to the system.",
+        "queue.remove": "Remove from queue",
+        "process.btn": "Process queue",
+        "process.syncing": "Syncing...",
+        "sys.title": "Central system — Stock",
+        "sys.note": "Updates when the queue is processed",
+        "sys.thProduct": "Product · Lot",
+        "sys.thStatus": "Status",
+        "sys.here": "In warehouse",
+        "sys.pending": "Pending",
+        "log.title": "Processed movements",
+        "log.empty": "No movements yet. Scan codes and process the queue.",
+        "tag.in": "INBOUND",
+        "tag.out": "OUTBOUND",
+        "val.noLot": "Code without a registered lot",
+        "val.inQueue": "Already in the queue",
+        "val.already": "Already received previously",
+        "val.notHere": "Not in the warehouse",
+        "scan.unknown": "Unknown code",
+        "scan.valid": "Validated",
+        "scan.read": "Read",
+        "toast.rejected": "Scan rejected: ",
+        "toast.synced": n => `${n} scan${n === 1 ? "" : "s"} synced with the system`,
+        locale: "en-US",
+        products: {
+          "7 401233 001582": "Tilapia fillet 5 kg",
+          "7 401233 004125": "Packing box 40x30",
+          "7 401233 007738": "Thermal label roll",
+          "7 401233 002214": "Nitrile gloves (box)",
+          "7 401233 009901": "Vacuum bag 250 g",
+          "7 401233 005566": "Industrial packing tape"
+        }
+      },
+      es: {
+        "page.title": "Demo — Inventario de bodega (Android / Kotlin)",
+        "page.h1": "Inventario de bodega — App Android (Kotlin)",
+        "page.note": "Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "page.back": "&larr; Volver al portafolio",
+        "app.title": "Inventario Bodega",
+        "app.online": '<i class="bi bi-cloud-check"></i> En línea',
+        "mode.in": '<i class="bi bi-box-arrow-in-down"></i> Ingreso',
+        "mode.out": '<i class="bi bi-box-arrow-up"></i> Salida',
+        "scan.idle": "Presiona escanear para leer un código",
+        "scan.btn": '<i class="bi bi-upc-scan"></i> Escanear código',
+        "queue.title": "Cola de lecturas",
+        "queue.empty": "La cola está vacía.<br />Las lecturas se guardan aquí antes de enviarse al sistema.",
+        "queue.remove": "Quitar de la cola",
+        "process.btn": "Procesar cola",
+        "process.syncing": "Sincronizando...",
+        "sys.title": "Sistema central — Existencias",
+        "sys.note": "Se actualiza al procesar la cola",
+        "sys.thProduct": "Producto · Lote",
+        "sys.thStatus": "Estado",
+        "sys.here": "En bodega",
+        "sys.pending": "Pendiente",
+        "log.title": "Movimientos procesados",
+        "log.empty": "Aún no hay movimientos. Escanea códigos y procesa la cola.",
+        "tag.in": "INGRESO",
+        "tag.out": "SALIDA",
+        "val.noLot": "Código sin lote registrado",
+        "val.inQueue": "Ya está en la cola",
+        "val.already": "Ya fue ingresado previamente",
+        "val.notHere": "No está en bodega",
+        "scan.unknown": "Código desconocido",
+        "scan.valid": "Validado",
+        "scan.read": "Leído",
+        "toast.rejected": "Lectura rechazada: ",
+        "toast.synced": n => `${n} lectura${n === 1 ? "" : "s"} sincronizada${n === 1 ? "" : "s"} con el sistema`,
+        locale: "es-CR",
+        products: {
+          "7 401233 001582": "Filete de tilapia 5 kg",
+          "7 401233 004125": "Caja de empaque 40x30",
+          "7 401233 007738": "Rollo de etiquetas térmicas",
+          "7 401233 002214": "Guantes de nitrilo (caja)",
+          "7 401233 009901": "Bolsa al vacío 250 g",
+          "7 401233 005566": "Cinta de embalaje industrial"
+        }
+      },
+      pt: {
+        "page.title": "Demo — Inventário de armazém (Android / Kotlin)",
+        "page.h1": "Inventário de armazém — App Android (Kotlin)",
+        "page.note": "Demo ilustrativa com <strong>dados fictícios</strong>. Representação próxima ao projeto real; não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "page.back": "&larr; Voltar ao portfólio",
+        "app.title": "Inventário Armazém",
+        "app.online": '<i class="bi bi-cloud-check"></i> Online',
+        "mode.in": '<i class="bi bi-box-arrow-in-down"></i> Entrada',
+        "mode.out": '<i class="bi bi-box-arrow-up"></i> Saída',
+        "scan.idle": "Pressione escanear para ler um código",
+        "scan.btn": '<i class="bi bi-upc-scan"></i> Escanear código',
+        "queue.title": "Fila de leituras",
+        "queue.empty": "A fila está vazia.<br />As leituras ficam aqui antes de serem enviadas ao sistema.",
+        "queue.remove": "Remover da fila",
+        "process.btn": "Processar fila",
+        "process.syncing": "Sincronizando...",
+        "sys.title": "Sistema central — Estoque",
+        "sys.note": "Atualiza ao processar a fila",
+        "sys.thProduct": "Produto · Lote",
+        "sys.thStatus": "Status",
+        "sys.here": "No armazém",
+        "sys.pending": "Pendente",
+        "log.title": "Movimentos processados",
+        "log.empty": "Ainda não há movimentos. Escaneie códigos e processe a fila.",
+        "tag.in": "ENTRADA",
+        "tag.out": "SAÍDA",
+        "val.noLot": "Código sem lote registrado",
+        "val.inQueue": "Já está na fila",
+        "val.already": "Já foi registrado anteriormente",
+        "val.notHere": "Não está no armazém",
+        "scan.unknown": "Código desconhecido",
+        "scan.valid": "Validado",
+        "scan.read": "Lido",
+        "toast.rejected": "Leitura rejeitada: ",
+        "toast.synced": n => `${n} leitura${n === 1 ? "" : "s"} sincronizada${n === 1 ? "" : "s"} com o sistema`,
+        locale: "pt-BR",
+        products: {
+          "7 401233 001582": "Filé de tilápia 5 kg",
+          "7 401233 004125": "Caixa de embalagem 40x30",
+          "7 401233 007738": "Rolo de etiquetas térmicas",
+          "7 401233 002214": "Luvas de nitrilo (caixa)",
+          "7 401233 009901": "Saco a vácuo 250 g",
+          "7 401233 005566": "Fita de embalagem industrial"
+        }
+      }
+    };
+
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (T[k]) el.innerHTML = T[k];
+    });
+
+    const CATALOG = [
+      { code: "7 401233 001582", lot: "LOTE-2601", inWarehouse: false },
+      { code: "7 401233 004125", lot: "LOTE-2601", inWarehouse: false },
+      { code: "7 401233 007738", lot: "LOTE-2588", inWarehouse: false },
+      { code: "7 401233 002214", lot: "LOTE-2588", inWarehouse: true },
+      { code: "7 401233 009901", lot: "LOTE-2574", inWarehouse: true },
+      { code: "7 401233 005566", lot: "LOTE-2574", inWarehouse: true }
+    ].map(p => ({ ...p, name: T.products[p.code] }));
+
+    // Códigos que no pertenecen a ningún lote registrado (deben rechazarse)
+    const UNKNOWN_CODES = ["7 401233 888014", "9 780132 350884", "QR-TMP-0098"];
+
+    const byCode = new Map(CATALOG.map(p => [p.code, p]));
+    const registered = new Set(CATALOG.filter(p => p.inWarehouse).map(p => p.code));
+    let mode = "in";
+    let queue = [];
+    let processing = false;
+    let seq = 0;
+
+    const $ = id => document.getElementById(id);
+    const queueEl = $("queue"), queueCount = $("queueCount");
+    const btnScan = $("btnScan"), btnProcess = $("btnProcess");
+    const scanWindow = $("scanWindow"), scanCode = $("scanCode"), scanProduct = $("scanProduct");
+    const stockBody = $("stockBody"), logEl = $("log"), logEmpty = $("logEmpty");
+    const toast = $("toast");
+
+    function renderStock(flashCode, type) {
+      stockBody.innerHTML = CATALOG.map(p => {
+        const here = registered.has(p.code);
+        return `
+        <tr data-code="${p.code}" class="${p.code === flashCode ? (type === "in" ? "flash-in" : "flash-out") : ""}">
+          <td>${p.name}<br /><span class="code">${p.code} · ${p.lot}</span></td>
+          <td class="status">
+            <span class="pill ${here ? "here" : "pending"}">
+              ${here ? T["sys.here"] : T["sys.pending"]}
+            </span>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderQueue() {
+      queueCount.textContent = queue.length;
+      btnProcess.disabled = queue.length === 0 || processing;
+      btnProcess.innerHTML = `<i class="bi bi-cloud-upload"></i> ${T["process.btn"]}${queue.length ? ` (${queue.length})` : ""}`;
+
+      if (!queue.length) {
+        queueEl.innerHTML = `
+          <li class="queue-empty">
+            <i class="bi bi-upc"></i>
+            <span>${T["queue.empty"]}</span>
+          </li>`;
+        return;
+      }
+
+      queueEl.innerHTML = queue.map(item => `
+        <li class="queue-item" data-id="${item.id}">
+          <span class="mini-barcode"></span>
+          <span class="queue-info">
+            <b>${item.name}</b>
+            <small>${item.code} · ${item.lot}</small>
+          </span>
+          <span class="queue-tag ${item.type}">${item.type === "in" ? T["tag.in"] : T["tag.out"]}</span>
+          <span class="state"><i class="bi bi-hourglass-split"></i></span>
+          <button class="queue-remove" type="button" data-remove="${item.id}" aria-label="${T["queue.remove"]}">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </li>`).join("");
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("is-visible");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+    }
+
+    function pickScan() {
+      // 1 de cada 4 lecturas simula un código que no pertenece a ningún lote
+      if (Math.random() < 0.25) {
+        return { code: UNKNOWN_CODES[Math.floor(Math.random() * UNKNOWN_CODES.length)], product: null };
+      }
+      const product = CATALOG[Math.floor(Math.random() * CATALOG.length)];
+      return { code: product.code, product };
+    }
+
+    // Validación previa a la cola: lote válido, no duplicado y estado coherente
+    function validate(code, type) {
+      const product = byCode.get(code);
+      if (!product) return { ok: false, msg: T["val.noLot"] };
+      if (queue.some(i => i.code === code)) return { ok: false, msg: T["val.inQueue"] };
+      if (type === "in" && registered.has(code)) return { ok: false, msg: T["val.already"] };
+      if (type === "out" && !registered.has(code)) return { ok: false, msg: T["val.notHere"] };
+      return { ok: true, product };
+    }
+
+    btnScan.addEventListener("click", () => {
+      if (processing) return;
+      btnScan.disabled = true;
+      scanWindow.classList.remove("is-scanning", "is-rejected");
+      void scanWindow.offsetWidth; // restart animation
+      scanWindow.classList.add("is-scanning");
+
+      const scan = pickScan();
+
+      setTimeout(() => {
+        scanCode.textContent = scan.code;
+        const result = validate(scan.code, mode);
+
+        if (!result.ok) {
+          const label = scan.product ? scan.product.name : T["scan.unknown"];
+          scanProduct.className = "scan-product is-error";
+          scanProduct.innerHTML = `<i class="bi bi-x-octagon-fill"></i> ${result.msg} — <strong>${label}</strong>`;
+          scanWindow.classList.add("is-rejected");
+          showToast(T["toast.rejected"] + result.msg);
+        } else {
+          scanProduct.className = "scan-product is-ok";
+          scanProduct.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${T["scan.valid"]} (${result.product.lot}): <strong>${result.product.name}</strong>`;
+          queue.push({ id: ++seq, code: scan.code, name: result.product.name, lot: result.product.lot, type: mode });
+          renderQueue();
+        }
+
+        btnScan.disabled = false;
+      }, 650);
+    });
+
+    queueEl.addEventListener("click", e => {
+      const btn = e.target.closest("[data-remove]");
+      if (!btn || processing) return;
+      queue = queue.filter(i => i.id !== Number(btn.dataset.remove));
+      renderQueue();
+    });
+
+    function setMode(next) {
+      if (processing) return;
+      mode = next;
+      $("modeIn").classList.toggle("is-active", mode === "in");
+      $("modeOut").classList.toggle("is-active", mode === "out");
+    }
+
+    $("modeIn").addEventListener("click", () => setMode("in"));
+    $("modeOut").addEventListener("click", () => setMode("out"));
+
+    btnProcess.addEventListener("click", () => {
+      if (!queue.length || processing) return;
+      processing = true;
+      btnProcess.disabled = true;
+      btnScan.disabled = true;
+      btnProcess.innerHTML = `<i class="bi bi-arrow-repeat"></i> ${T["process.syncing"]}`;
+
+      const items = [...queue];
+      items.forEach((item, idx) => {
+        setTimeout(() => {
+          const row = queueEl.querySelector(`[data-id="${item.id}"]`);
+          if (row) {
+            row.classList.add("is-processing");
+            row.querySelector(".state").innerHTML = `<i class="bi bi-arrow-repeat"></i>`;
+          }
+
+          setTimeout(() => {
+            if (item.type === "in") registered.add(item.code);
+            else registered.delete(item.code);
+            renderStock(item.code, item.type);
+
+            if (row) {
+              row.classList.remove("is-processing");
+              row.classList.add("is-done");
+              row.querySelector(".state").innerHTML = `<i class="bi bi-check-circle-fill"></i>`;
+            }
+
+            if (logEmpty) logEmpty.remove();
+            const time = new Date().toLocaleTimeString(T.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            logEl.insertAdjacentHTML("afterbegin", `
+              <li>
+                <span class="badge ${item.type}">${item.type === "in" ? T["tag.in"] : T["tag.out"]}</span>
+                <span>${item.name}</span>
+                <time>${time}</time>
+              </li>`);
+          }, 380);
+        }, idx * 520);
+      });
+
+      setTimeout(() => {
+        const n = items.length;
+        queue = [];
+        processing = false;
+        btnScan.disabled = false;
+        renderQueue();
+        showToast(T["toast.synced"](n));
+        scanProduct.className = "scan-product";
+        scanProduct.textContent = T["scan.idle"];
+        scanCode.textContent = "— — — — — — —";
+      }, items.length * 520 + 700);
+    });
+
+    function tickClock() {
+      $("clock").textContent = new Date().toLocaleTimeString(T.locale, { hour: "2-digit", minute: "2-digit" });
+    }
+
+    tickClock();
+    setInterval(tickClock, 30000);
+    renderStock();
+    renderQueue();
+  </script>
+</body>
+</html>

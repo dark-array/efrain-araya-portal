@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — Control de combustible y mantenimientos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --panel-2: #17211d;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --accent-soft: rgba(212, 162, 76, 0.14);
+      --teal: #4aa58d;
+      --teal-soft: rgba(74, 165, 141, 0.14);
+      --danger: #d36e65;
+      --danger-soft: rgba(211, 110, 101, 0.14);
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 5%, rgba(74, 165, 141, 0.12), transparent 28rem),
+        var(--bg);
+      font-family: var(--font-body);
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 18, 16, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.3);
+    }
+
+    h1 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+
+    .safe-note { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.74rem; }
+    .safe-note strong { color: var(--teal); }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .back-link:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+
+    .app {
+      width: min(1440px, calc(100% - 2rem));
+      margin: 1.25rem auto 2.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    /* KPIs */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 0.6rem;
+    }
+
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 0.7rem 0.85rem;
+    }
+
+    .kpi small {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .kpi small i { color: var(--teal); font-size: 0.8rem; }
+
+    .kpi b {
+      display: block;
+      margin-top: 0.3rem;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi b.gold { color: var(--accent); }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1080px) {
+      .grid { grid-template-columns: 1fr 1.15fr 1.15fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .panel-head i { color: var(--teal); }
+    .panel-head h3 { margin: 0; font-family: var(--font-display); font-size: 0.95rem; flex: 1; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.18rem 0.55rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .pill.ok { color: var(--teal); background: var(--teal-soft); border-color: rgba(74, 165, 141, 0.4); }
+    .pill.warn { color: var(--accent); background: var(--accent-soft); border-color: rgba(212, 162, 76, 0.4); }
+
+    .cfg-label {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0.7rem 0 0.3rem;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+    }
+
+    .meta-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { color: #241804; background: var(--accent); }
+    .btn-teal { color: #08251d; background: var(--teal); }
+    .btn-ghost { color: var(--muted); background: transparent; border-color: var(--line); }
+    .btn-block { width: 100%; margin-top: 0.8rem; }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.72rem; }
+
+    .flow-card {
+      margin-top: 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+      padding: 0.8rem 0.9rem;
+      animation: pop-in 0.25s ease;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(-0.35rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .flow-card h4 {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 0 0.5rem;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+    }
+
+    .flow-card h4 i { color: var(--accent); }
+    .flow-card p { margin: 0.2rem 0; font-size: 0.76rem; color: var(--muted); }
+    .flow-card p b { color: var(--ink); }
+
+    /* assets table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.4rem;
+      border-bottom: 1px solid rgba(232, 240, 235, 0.06);
+      vertical-align: middle;
+    }
+
+    td .sub { display: block; color: var(--muted); font-size: 0.62rem; }
+
+    .usage-bar {
+      position: relative;
+      width: 100%;
+      min-width: 5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: rgba(232, 240, 235, 0.08);
+      overflow: hidden;
+    }
+
+    .usage-bar i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .usage-bar i.warn { background: var(--accent); }
+    .usage-bar i.danger { background: var(--danger); }
+
+    .usage-label { font-size: 0.62rem; color: var(--muted); white-space: nowrap; }
+
+    tr.flash td { animation: flash-gold 1s ease; }
+    @keyframes flash-gold { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+
+    /* work orders */
+    .wo-list { display: grid; gap: 0.6rem; }
+
+    .wo-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+      padding: 0.7rem 0.8rem;
+      animation: pop-in 0.25s ease;
+    }
+
+    .wo-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .wo-head b { font-size: 0.78rem; flex: 1; }
+
+    .wo-tag {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      border-radius: 6px;
+      padding: 0.15rem 0.4rem;
+    }
+
+    .wo-tag.prev { color: var(--teal); background: var(--teal-soft); border: 1px solid rgba(74, 165, 141, 0.4); }
+    .wo-tag.corr { color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(212, 162, 76, 0.4); }
+    .wo-tag.closed { color: var(--muted); background: rgba(232, 240, 235, 0.06); border: 1px solid var(--line); }
+
+    .wo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin: 0.4rem 0;
+    }
+
+    .wo-grid label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; display: grid; gap: 0.25rem; }
+
+    .wo-cost { font-size: 0.74rem; color: var(--muted); margin: 0.35rem 0; }
+    .wo-cost b { color: var(--accent); }
+
+    .wo-meta { font-size: 0.66rem; color: var(--muted); margin: 0.1rem 0 0.4rem; }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 0.76rem;
+      padding: 0.9rem 0.4rem;
+      text-align: center;
+      border: 1px dashed rgba(232, 240, 235, 0.15);
+      border-radius: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.6rem;
+      transform: translateX(-50%) translateY(1rem);
+      background: #1e2823;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.78rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+      max-width: min(92vw, 40rem);
+    }
+
+    .toast.is-visible { opacity: 1; transform: translateX(-50%); }
+    .toast.is-alert { color: #f0d9a8; border-color: rgba(212, 162, 76, 0.5); background: #2a2318; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><i class="bi bi-fuel-pump"></i></span>
+      <div>
+        <h1 data-i18n="page.h1">Control de combustible y mantenimientos — Activos + ERP</h1>
+        <p class="safe-note" data-i18n="page.note">Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.</p>
+      </div>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" data-i18n="page.back" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);">&larr; Volver al portafolio</a>
+  </header>
+
+  <main class="app">
+    <!-- KPIs -->
+    <section class="kpis" id="kpis"></section>
+
+    <div class="grid">
+      <!-- Fuel flow -->
+      <section class="panel">
+        <div class="panel-head">
+          <i class="bi bi-fuel-pump"></i>
+          <h3 data-i18n="fuel.title">Solicitud de combustible</h3>
+        </div>
+
+        <label class="cfg-label" data-i18n="fuel.vehicle">Vehículo / activo</label>
+        <select id="selAsset"></select>
+        <div class="meta-chips" id="assetMeta"></div>
+
+        <label class="cfg-label" data-i18n="fuel.liters">Litros solicitados</label>
+        <input type="number" id="inpLiters" value="40" min="1" step="1" />
+
+        <button class="btn btn-gold btn-block" id="btnRequest" type="button" data-i18n="fuel.request">
+          <i class="bi bi-send"></i> Enviar solicitud
+        </button>
+
+        <div id="flowArea"></div>
+      </section>
+
+      <!-- Assets -->
+      <section class="panel">
+        <div class="panel-head">
+          <i class="bi bi-truck"></i>
+          <h3 data-i18n="assets.title">Inventario de activos</h3>
+          <span class="pill ok"><i class="bi bi-hdd-network"></i> ERP</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="assets.thAsset">Activo</th>
+              <th data-i18n="assets.thUsage">Uso desde últ. mantenimiento</th>
+            </tr>
+          </thead>
+          <tbody id="assetsBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Work orders -->
+      <section class="panel">
+        <div class="panel-head">
+          <i class="bi bi-wrench-adjustable"></i>
+          <h3 data-i18n="wo.title">Órdenes de trabajo</h3>
+          <button class="btn btn-ghost btn-sm" id="btnNewWo" type="button" data-i18n="wo.new">
+            <i class="bi bi-plus-lg"></i> OT correctiva
+          </button>
+        </div>
+        <div class="wo-list" id="woList"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) window.location.reload();
+    });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — Fuel control and maintenance management",
+        "page.h1": "Fuel control and maintenance — Assets + ERP",
+        "page.note": "Illustrative demo with <strong>fictitious data</strong>. Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.",
+        "page.back": "&larr; Back to portfolio",
+        "fuel.title": "Fuel request",
+        "fuel.vehicle": "Vehicle / asset",
+        "fuel.liters": "Requested liters",
+        "fuel.request": '<i class="bi bi-send"></i> Submit request',
+        "fuel.fuelType": "Fuel",
+        "fuel.dept": "Department",
+        "fuel.meter": "Meter",
+        "flow.approvalTitle": "Supervisor approval",
+        "flow.approvalBody": (asset, liters) => `<b>${asset}</b> — ${liters} L requested. The fuel type comes preloaded from the ERP asset inventory.`,
+        "flow.approve": '<i class="bi bi-check-lg"></i> Approve request',
+        "flow.dispatchTitle": "Dispatch record",
+        "flow.dispatchedLiters": "Dispensed liters",
+        "flow.newMeter": u => `Current reading (${u})`,
+        "flow.dispatch": '<i class="bi bi-fuel-pump"></i> Record dispatch',
+        "flow.meterError": "The reading must be greater than the previous one",
+        "assets.title": "Asset inventory",
+        "assets.thAsset": "Asset",
+        "assets.thUsage": "Usage since last maintenance",
+        "wo.title": "Work orders",
+        "wo.new": '<i class="bi bi-plus-lg"></i> Corrective WO',
+        "wo.empty": "No work orders yet. They are created automatically by usage, or manually as corrective.",
+        "wo.prev": "PREVENTIVE",
+        "wo.corr": "CORRECTIVE",
+        "wo.closed": "CLOSED",
+        "wo.auto": "Created automatically by accumulated usage",
+        "wo.manual": "Requested manually",
+        "wo.hours": "Man-hours",
+        "wo.part": "Part / service (PO)",
+        "wo.partNone": "No parts",
+        "wo.cost": (c) => `Estimated cost: <b>${c}</b>`,
+        "wo.close": '<i class="bi bi-check2-circle"></i> Close WO',
+        "wo.closedCost": (h, c) => `${h} man-hours · Final cost: `,
+        "kpi.liters": "Fuel this month",
+        "kpi.cost": "Fuel cost",
+        "kpi.topAsset": "Top consuming asset",
+        "kpi.topDept": "Top requesting dept.",
+        "kpi.hh": "Man-hours in WOs",
+        "kpi.woCost": "WO cost this month",
+        "toast.requested": "Request sent to the supervisor",
+        "toast.approved": "Request approved — proceed to the pump",
+        "toast.dispatched": (l, a) => `${l} L dispensed for ${a}`,
+        "toast.woAuto": a => `Preventive WO created automatically — ${a} reached its usage threshold`,
+        "toast.woClosed": (id, c) => `${id} closed with a cost of ${c}`,
+        "toast.woNew": a => `Corrective WO created for ${a}`,
+        locale: "en-US",
+        units: { km: "km", h: "h" },
+        fuels: { diesel: "Diesel", gas: "Gasoline", lp: "LP Gas" },
+        depts: { ops: "Operations", man: "Maintenance", war: "Warehouse", pla: "Plant", adm: "Administration" },
+        assets: {
+          a1: "Hino FG truck", a2: "Toyota Hilux pickup", a3: "Yale forklift",
+          a4: "Caterpillar generator", a5: "Admin sedan"
+        },
+        parts: { none: "No parts", filter: "Diesel filter", oil: "Oil + lubricants", belt: "Alternator belt" }
+      },
+      es: {
+        "page.title": "Demo — Control de combustible y mantenimientos",
+        "page.h1": "Control de combustible y mantenimientos — Activos + ERP",
+        "page.note": "Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "page.back": "&larr; Volver al portafolio",
+        "fuel.title": "Solicitud de combustible",
+        "fuel.vehicle": "Vehículo / activo",
+        "fuel.liters": "Litros solicitados",
+        "fuel.request": '<i class="bi bi-send"></i> Enviar solicitud',
+        "fuel.fuelType": "Combustible",
+        "fuel.dept": "Departamento",
+        "fuel.meter": "Medidor",
+        "flow.approvalTitle": "Aprobación de jefatura",
+        "flow.approvalBody": (asset, liters) => `<b>${asset}</b> — ${liters} L solicitados. El tipo de combustible viene precargado del inventario de activos del ERP.`,
+        "flow.approve": '<i class="bi bi-check-lg"></i> Aprobar solicitud',
+        "flow.dispatchTitle": "Registro de despacho",
+        "flow.dispatchedLiters": "Litros despachados",
+        "flow.newMeter": u => `Lectura actual (${u})`,
+        "flow.dispatch": '<i class="bi bi-fuel-pump"></i> Registrar despacho',
+        "flow.meterError": "La lectura debe ser mayor a la anterior",
+        "assets.title": "Inventario de activos",
+        "assets.thAsset": "Activo",
+        "assets.thUsage": "Uso desde últ. mantenimiento",
+        "wo.title": "Órdenes de trabajo",
+        "wo.new": '<i class="bi bi-plus-lg"></i> OT correctiva',
+        "wo.empty": "Aún no hay órdenes de trabajo. Se crean automáticas por uso, o manuales como correctivas.",
+        "wo.prev": "PREVENTIVA",
+        "wo.corr": "CORRECTIVA",
+        "wo.closed": "CERRADA",
+        "wo.auto": "Creada automáticamente por uso acumulado",
+        "wo.manual": "Solicitada manualmente",
+        "wo.hours": "Horas hombre",
+        "wo.part": "Repuesto / servicio (OC)",
+        "wo.partNone": "Sin repuestos",
+        "wo.cost": (c) => `Costo estimado: <b>${c}</b>`,
+        "wo.close": '<i class="bi bi-check2-circle"></i> Cerrar OT',
+        "wo.closedCost": (h, c) => `${h} horas hombre · Costo final: `,
+        "kpi.liters": "Combustible del mes",
+        "kpi.cost": "Costo de combustible",
+        "kpi.topAsset": "Equipo que más consume",
+        "kpi.topDept": "Depto. que más solicita",
+        "kpi.hh": "Horas hombre en OTs",
+        "kpi.woCost": "Costo de OTs del mes",
+        "toast.requested": "Solicitud enviada a la jefatura",
+        "toast.approved": "Solicitud aprobada — puede pasar a la bomba",
+        "toast.dispatched": (l, a) => `${l} L despachados para ${a}`,
+        "toast.woAuto": a => `OT preventiva creada automáticamente — ${a} alcanzó su umbral de uso`,
+        "toast.woClosed": (id, c) => `${id} cerrada con un costo de ${c}`,
+        "toast.woNew": a => `OT correctiva creada para ${a}`,
+        locale: "es-CR",
+        units: { km: "km", h: "h" },
+        fuels: { diesel: "Diésel", gas: "Gasolina", lp: "Gas LP" },
+        depts: { ops: "Operaciones", man: "Mantenimiento", war: "Bodega", pla: "Planta", adm: "Administración" },
+        assets: {
+          a1: "Camión Hino FG", a2: "Pick-up Toyota Hilux", a3: "Montacargas Yale",
+          a4: "Generador Caterpillar", a5: "Sedán administrativo"
+        },
+        parts: { none: "Sin repuestos", filter: "Filtro de diésel", oil: "Aceite + lubricantes", belt: "Faja de alternador" }
+      },
+      pt: {
+        "page.title": "Demo — Controle de combustível e manutenções",
+        "page.h1": "Controle de combustível e manutenções — Ativos + ERP",
+        "page.note": "Demo ilustrativa com <strong>dados fictícios</strong>. Representação próxima ao projeto real; não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "page.back": "&larr; Voltar ao portfólio",
+        "fuel.title": "Solicitação de combustível",
+        "fuel.vehicle": "Veículo / ativo",
+        "fuel.liters": "Litros solicitados",
+        "fuel.request": '<i class="bi bi-send"></i> Enviar solicitação',
+        "fuel.fuelType": "Combustível",
+        "fuel.dept": "Departamento",
+        "fuel.meter": "Medidor",
+        "flow.approvalTitle": "Aprovação da chefia",
+        "flow.approvalBody": (asset, liters) => `<b>${asset}</b> — ${liters} L solicitados. O tipo de combustível vem pré-carregado do inventário de ativos do ERP.`,
+        "flow.approve": '<i class="bi bi-check-lg"></i> Aprovar solicitação',
+        "flow.dispatchTitle": "Registro de abastecimento",
+        "flow.dispatchedLiters": "Litros abastecidos",
+        "flow.newMeter": u => `Leitura atual (${u})`,
+        "flow.dispatch": '<i class="bi bi-fuel-pump"></i> Registrar abastecimento',
+        "flow.meterError": "A leitura deve ser maior que a anterior",
+        "assets.title": "Inventário de ativos",
+        "assets.thAsset": "Ativo",
+        "assets.thUsage": "Uso desde a últ. manutenção",
+        "wo.title": "Ordens de serviço",
+        "wo.new": '<i class="bi bi-plus-lg"></i> OS corretiva',
+        "wo.empty": "Ainda não há ordens de serviço. São criadas automaticamente por uso, ou manualmente como corretivas.",
+        "wo.prev": "PREVENTIVA",
+        "wo.corr": "CORRETIVA",
+        "wo.closed": "FECHADA",
+        "wo.auto": "Criada automaticamente por uso acumulado",
+        "wo.manual": "Solicitada manualmente",
+        "wo.hours": "Horas-homem",
+        "wo.part": "Peça / serviço (OC)",
+        "wo.partNone": "Sem peças",
+        "wo.cost": (c) => `Custo estimado: <b>${c}</b>`,
+        "wo.close": '<i class="bi bi-check2-circle"></i> Fechar OS',
+        "wo.closedCost": (h, c) => `${h} horas-homem · Custo final: `,
+        "kpi.liters": "Combustível do mês",
+        "kpi.cost": "Custo de combustível",
+        "kpi.topAsset": "Ativo que mais consome",
+        "kpi.topDept": "Depto. que mais solicita",
+        "kpi.hh": "Horas-homem em OS",
+        "kpi.woCost": "Custo de OS do mês",
+        "toast.requested": "Solicitação enviada à chefia",
+        "toast.approved": "Solicitação aprovada — pode ir à bomba",
+        "toast.dispatched": (l, a) => `${l} L abastecidos para ${a}`,
+        "toast.woAuto": a => `OS preventiva criada automaticamente — ${a} atingiu o limite de uso`,
+        "toast.woClosed": (id, c) => `${id} fechada com custo de ${c}`,
+        "toast.woNew": a => `OS corretiva criada para ${a}`,
+        locale: "pt-BR",
+        units: { km: "km", h: "h" },
+        fuels: { diesel: "Diesel", gas: "Gasolina", lp: "Gás LP" },
+        depts: { ops: "Operações", man: "Manutenção", war: "Armazém", pla: "Planta", adm: "Administração" },
+        assets: {
+          a1: "Caminhão Hino FG", a2: "Picape Toyota Hilux", a3: "Empilhadeira Yale",
+          a4: "Gerador Caterpillar", a5: "Sedã administrativo"
+        },
+        parts: { none: "Sem peças", filter: "Filtro de diesel", oil: "Óleo + lubrificantes", belt: "Correia do alternador" }
+      }
+    };
+
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (T[k]) el.innerHTML = T[k];
+    });
+
+    const FUEL_PRICE = { diesel: 605, gas: 700, lp: 380 };
+    const HH_RATE = 3200;
+    const PART_COST = { none: 0, filter: 18500, oil: 24000, belt: 12300 };
+
+    // La lectura del último mantenimiento permite calcular el uso real acumulado.
+    const ASSETS = [
+      { id: "a1", fuel: "diesel", dept: "ops", unit: "km", meter: 152480, lastMaintenanceMeter: 152000, threshold: 500 },
+      { id: "a2", fuel: "diesel", dept: "man", unit: "km", meter: 98750, lastMaintenanceMeter: 98630, threshold: 500 },
+      { id: "a3", fuel: "lp", dept: "war", unit: "h", meter: 6240, lastMaintenanceMeter: 6152, threshold: 100 },
+      { id: "a4", fuel: "diesel", dept: "pla", unit: "h", meter: 1930, lastMaintenanceMeter: 1890, threshold: 200 },
+      { id: "a5", fuel: "gas", dept: "adm", unit: "km", meter: 45210, lastMaintenanceMeter: 45000, threshold: 600 }
+    ].map(a => ({ ...a, name: T.assets[a.id] }));
+
+    // Estadísticas del mes precargadas (datos ficticios)
+    const stats = {
+      liters: 645,
+      fuelCost: 402500,
+      perAsset: { a1: 260, a2: 145, a3: 90, a4: 105, a5: 45 },
+      perDept: { ops: 9, man: 5, war: 4, pla: 3, adm: 2 },
+      hh: 26,
+      woCost: 218400
+    };
+
+    let request = null;   // { assetId, liters, stage: "approval" | "dispatch" }
+    let wos = [];
+    let woSeq = 140;
+
+    const $ = id => document.getElementById(id);
+    const fmt = n => "₡" + Math.round(n).toLocaleString(T.locale);
+    const assetById = id => ASSETS.find(a => a.id === id);
+    const usageSinceMaintenance = asset => asset.meter - asset.lastMaintenanceMeter;
+
+    function showToast(msg, alert) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.toggle("is-alert", !!alert);
+      t.classList.add("is-visible");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => t.classList.remove("is-visible"), 2800);
+    }
+
+    /* ---------- KPIs ---------- */
+    function renderKpis() {
+      const topAssetId = Object.entries(stats.perAsset).sort((x, y) => y[1] - x[1])[0][0];
+      const topDeptId = Object.entries(stats.perDept).sort((x, y) => y[1] - x[1])[0][0];
+      const items = [
+        { icon: "bi-fuel-pump", label: T["kpi.liters"], value: stats.liters.toLocaleString(T.locale) + " L" },
+        { icon: "bi-cash-coin", label: T["kpi.cost"], value: fmt(stats.fuelCost), gold: true },
+        { icon: "bi-truck", label: T["kpi.topAsset"], value: assetById(topAssetId).name },
+        { icon: "bi-building", label: T["kpi.topDept"], value: T.depts[topDeptId] },
+        { icon: "bi-person-gear", label: T["kpi.hh"], value: stats.hh.toLocaleString(T.locale) + " h" },
+        { icon: "bi-wrench-adjustable", label: T["kpi.woCost"], value: fmt(stats.woCost), gold: true }
+      ];
+      $("kpis").innerHTML = items.map(k => `
+        <div class="kpi">
+          <small><i class="bi ${k.icon}"></i> ${k.label}</small>
+          <b class="${k.gold ? "gold" : ""}">${k.value}</b>
+        </div>`).join("");
+    }
+
+    /* ---------- Assets ---------- */
+    function renderAssets(flashId) {
+      $("assetsBody").innerHTML = ASSETS.map(a => {
+        const usage = usageSinceMaintenance(a);
+        const pct = Math.min(100, Math.round(usage / a.threshold * 100));
+        const cls = pct >= 90 ? "danger" : pct >= 70 ? "warn" : "";
+        return `
+        <tr ${a.id === flashId ? 'class="flash"' : ""}>
+          <td>
+            ${a.name}
+            <span class="sub">${T.fuels[a.fuel]} · ${T.depts[a.dept]} · ${a.meter.toLocaleString(T.locale)} ${T.units[a.unit]}</span>
+          </td>
+          <td>
+            <div class="usage-bar"><i class="${cls}" style="width: ${pct}%"></i></div>
+            <span class="usage-label">${usage} / ${a.threshold} ${T.units[a.unit]}</span>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderAssetMeta() {
+      const a = assetById($("selAsset").value);
+      $("assetMeta").innerHTML = `
+        <span class="pill warn"><i class="bi bi-droplet"></i> ${T["fuel.fuelType"]}: ${T.fuels[a.fuel]}</span>
+        <span class="pill"><i class="bi bi-building"></i> ${T["fuel.dept"]}: ${T.depts[a.dept]}</span>
+        <span class="pill"><i class="bi bi-speedometer2"></i> ${T["fuel.meter"]}: ${a.meter.toLocaleString(T.locale)} ${T.units[a.unit]}</span>`;
+    }
+
+    /* ---------- Fuel flow ---------- */
+    function renderFlow() {
+      const area = $("flowArea");
+      if (!request) { area.innerHTML = ""; $("btnRequest").disabled = false; return; }
+      $("btnRequest").disabled = true;
+      const a = assetById(request.assetId);
+
+      if (request.stage === "approval") {
+        area.innerHTML = `
+          <div class="flow-card">
+            <h4><i class="bi bi-person-check"></i> ${T["flow.approvalTitle"]}</h4>
+            <p>${T["flow.approvalBody"](a.name, request.liters)}</p>
+            <button class="btn btn-teal btn-block" id="btnApprove" type="button">${T["flow.approve"]}</button>
+          </div>`;
+        $("btnApprove").addEventListener("click", () => {
+          request.stage = "dispatch";
+          renderFlow();
+          showToast(T["toast.approved"]);
+        });
+        return;
+      }
+
+      // dispatch
+      const delta = a.unit === "km" ? 35 : 6; // avance sugerido de medidor
+      area.innerHTML = `
+        <div class="flow-card">
+          <h4><i class="bi bi-fuel-pump"></i> ${T["flow.dispatchTitle"]}</h4>
+          <label class="cfg-label">${T["flow.dispatchedLiters"]}</label>
+          <input type="number" id="inpDispensed" value="${request.liters}" min="1" />
+          <label class="cfg-label">${T["flow.newMeter"](T.units[a.unit])}</label>
+          <input type="number" id="inpMeter" value="${a.meter + delta}" min="${a.meter + 1}" />
+          <button class="btn btn-gold btn-block" id="btnDispatch" type="button">${T["flow.dispatch"]}</button>
+        </div>`;
+
+      $("btnDispatch").addEventListener("click", () => {
+        const liters = Number($("inpDispensed").value) || 0;
+        const newMeter = Number($("inpMeter").value) || 0;
+        if (newMeter <= a.meter) { showToast(T["flow.meterError"], true); return; }
+
+        a.meter = newMeter;
+
+        stats.liters += liters;
+        stats.fuelCost += liters * FUEL_PRICE[a.fuel];
+        stats.perAsset[a.id] = (stats.perAsset[a.id] || 0) + liters;
+        stats.perDept[a.dept] = (stats.perDept[a.dept] || 0) + 1;
+
+        showToast(T["toast.dispatched"](liters, a.name));
+
+        const preventiveWoOpen = wos.some(
+          wo => wo.assetId === a.id && wo.type === "prev" && wo.status === "open"
+        );
+
+        // El despacho solo actualiza la lectura. La OT nace al cumplir el intervalo
+        // medido desde el último mantenimiento completado.
+        if (usageSinceMaintenance(a) >= a.threshold && !preventiveWoOpen) {
+          createWo(a.id, "prev");
+          setTimeout(() => showToast(T["toast.woAuto"](a.name), true), 1400);
+        }
+
+        request = null;
+        renderFlow();
+        renderAssets(a.id);
+        renderAssetMeta();
+        renderKpis();
+      });
+    }
+
+    $("btnRequest").addEventListener("click", () => {
+      if (request) return;
+      request = { assetId: $("selAsset").value, liters: Number($("inpLiters").value) || 1, stage: "approval" };
+      renderFlow();
+      showToast(T["toast.requested"]);
+    });
+
+    /* ---------- Work orders ---------- */
+    function createWo(assetId, type) {
+      wos.unshift({ id: "OT-2026-0" + (++woSeq), assetId, type, status: "open", hours: 2, part: "none" });
+      renderWos();
+    }
+
+    function renderWos() {
+      const list = $("woList");
+      if (!wos.length) {
+        list.innerHTML = `<p class="empty-note">${T["wo.empty"]}</p>`;
+        return;
+      }
+
+      list.innerHTML = wos.map((wo, idx) => {
+        const a = assetById(wo.assetId);
+        if (wo.status === "closed") {
+          return `
+          <div class="wo-card">
+            <div class="wo-head">
+              <span class="wo-tag ${wo.type}">${wo.type === "prev" ? T["wo.prev"] : T["wo.corr"]}</span>
+              <b>${wo.id} · ${a.name}</b>
+              <span class="wo-tag closed">${T["wo.closed"]}</span>
+            </div>
+            <p class="wo-cost">${T["wo.closedCost"](wo.hours)}<b>${fmt(wo.cost)}</b></p>
+          </div>`;
+        }
+
+        const estCost = wo.hours * HH_RATE + PART_COST[wo.part];
+        return `
+        <div class="wo-card">
+          <div class="wo-head">
+            <span class="wo-tag ${wo.type}">${wo.type === "prev" ? T["wo.prev"] : T["wo.corr"]}</span>
+            <b>${wo.id} · ${a.name}</b>
+          </div>
+          <p class="wo-meta">${wo.type === "prev" ? T["wo.auto"] : T["wo.manual"]}</p>
+          <div class="wo-grid">
+            <label>${T["wo.hours"]}
+              <input type="number" min="0.5" step="0.5" value="${wo.hours}" data-wo-hours="${idx}" />
+            </label>
+            <label>${T["wo.part"]}
+              <select data-wo-part="${idx}">
+                ${Object.keys(PART_COST).map(p => `
+                  <option value="${p}" ${wo.part === p ? "selected" : ""}>
+                    ${T.parts[p]}${p !== "none" ? " — " + fmt(PART_COST[p]) : ""}
+                  </option>`).join("")}
+              </select>
+            </label>
+          </div>
+          <p class="wo-cost">${T["wo.cost"](fmt(estCost))}</p>
+          <button class="btn btn-teal btn-sm" type="button" data-wo-close="${idx}">${T["wo.close"]}</button>
+        </div>`;
+      }).join("");
+    }
+
+    $("woList").addEventListener("change", e => {
+      const h = e.target.closest("[data-wo-hours]");
+      const p = e.target.closest("[data-wo-part]");
+      if (h) wos[Number(h.dataset.woHours)].hours = Number(h.value) || 0.5;
+      if (p) wos[Number(p.dataset.woPart)].part = p.value;
+      if (h || p) renderWos();
+    });
+
+    $("woList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-wo-close]");
+      if (!btn) return;
+      const wo = wos[Number(btn.dataset.woClose)];
+      wo.status = "closed";
+      wo.cost = wo.hours * HH_RATE + PART_COST[wo.part];
+      stats.hh += wo.hours;
+      stats.woCost += wo.cost;
+      if (wo.type === "prev") {
+        assetById(wo.assetId).lastMaintenanceMeter = assetById(wo.assetId).meter;
+        renderAssets(wo.assetId);
+      }
+      renderWos();
+      renderKpis();
+      showToast(T["toast.woClosed"](wo.id, fmt(wo.cost)));
+    });
+
+    $("btnNewWo").addEventListener("click", () => {
+      const assetId = $("selAsset").value;
+      createWo(assetId, "corr");
+      showToast(T["toast.woNew"](assetById(assetId).name));
+    });
+
+    /* ---------- Init ---------- */
+    $("selAsset").innerHTML = ASSETS.map(a => `<option value="${a.id}">${a.name}</option>`).join("");
+    $("selAsset").addEventListener("change", renderAssetMeta);
+
+    // OT correctiva de ejemplo ya abierta
+    wos.push({ id: "OT-2026-0139", assetId: "a4", type: "corr", status: "open", hours: 4, part: "belt" });
+
+    renderAssetMeta();
+    renderAssets();
+    renderWos();
+    renderKpis();
+  </script>
+</body>
+</html>

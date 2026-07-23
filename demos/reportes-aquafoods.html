@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — BI and operational reporting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --panel-2: #17211d;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --accent-soft: rgba(212, 162, 76, 0.14);
+      --teal: #4aa58d;
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(circle at 12% 0%, rgba(74, 165, 141, 0.12), transparent 28rem), var(--bg);
+      font-family: var(--font-body);
+    }
+    button, select, input { font: inherit; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--line);
+      background: rgba(12, 18, 16, 0.88); backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon {
+      display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 11px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(212, 162, 76, 0.3);
+    }
+    h1 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+    .safe-note { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.74rem; }
+    .safe-note strong { color: var(--teal); }
+    .back-link {
+      color: var(--muted); text-decoration: none; font-size: 0.8rem;
+      padding: 0.42rem 0.8rem; border: 1px solid var(--line); border-radius: 999px;
+    }
+    .back-link:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+    .shell { width: min(1280px, calc(100% - 1.5rem)); margin: 1rem auto 2rem; display: grid; gap: 0.9rem; }
+    .live-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem;
+      padding: 0.45rem 0.7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      color: var(--teal); font-size: 0.72rem; font-weight: 700;
+    }
+    .live-pill i {
+      width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--teal);
+      box-shadow: 0 0 0 0 rgba(74, 165, 141, 0.55); animation: pulse 1.6s ease infinite;
+    }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 8px rgba(74, 165, 141, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 165, 141, 0); }
+    }
+    .device {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden;
+    }
+    @media (max-width: 540px) {
+      .shell { width: calc(100% - 0.75rem); margin: 0.65rem auto 1.25rem; gap: 0.65rem; }
+      .topbar { padding: 0.75rem 0.85rem; gap: 0.65rem; }
+      .topbar h1 { font-size: 0.92rem; }
+      .safe-note { font-size: 0.68rem; }
+      .app { gap: 0.6rem; padding: 0.7rem 0.65rem 0.9rem; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+      .tab { justify-content: center; text-align: center; padding: 0.5rem 0.4rem; font-size: 0.72rem; }
+      .kpis { gap: 0.4rem; }
+      .kpi { padding: 0.55rem 0.6rem; }
+      .kpi small { font-size: 0.58rem; }
+      .kpi b { font-size: 0.84rem; }
+      .chart-wrap { height: 9.5rem; }
+      .panel { padding: 0.65rem; }
+      .dept-row { grid-template-columns: 4.6rem 1fr auto; font-size: 0.68rem; gap: 0.35rem; }
+      .builder-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+      .builder-actions .btn { width: 100%; padding: 0.55rem 0.5rem; font-size: 0.7rem; }
+      .builder-actions #btnLoad { grid-column: 1 / -1; }
+      .report-paper { padding: 0.75rem; overflow-x: auto; }
+      table { font-size: 0.66rem; min-width: 18rem; }
+    }
+    .app { display: grid; gap: 0.75rem; padding: 0.85rem; }
+    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted);
+      padding: 0.42rem 0.85rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .tab.is-on { color: #08251d; background: var(--teal); border-color: transparent; }
+    .dash-view[hidden], .report-view[hidden] { display: none !important; }
+
+    /* Dynamic filters */
+    .filter-toggle {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+      color: var(--ink);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-toggle i:last-child { color: var(--muted); transition: transform 0.2s ease; }
+    .filter-toggle[aria-expanded="true"] i:last-child { transform: rotate(180deg); }
+    .filter-toggle .count {
+      margin-left: auto;
+      margin-right: 0.35rem;
+      color: #241804;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 0.12rem 0.45rem;
+      font-size: 0.68rem;
+    }
+    .filter-board {
+      display: grid;
+      gap: 0.55rem;
+    }
+    /* Debe ir después de .filter-board / .filter-toggle para no ser pisado */
+    @media (max-width: 540px) {
+      .filter-toggle { display: inline-flex; }
+      .filter-board { display: none; gap: 0.5rem; }
+      .filter-board.is-open { display: grid; }
+    }
+    @media (min-width: 720px) {
+      .filter-board {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-values {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (min-width: 980px) {
+      .filter-board {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .filter-values {
+        grid-column: auto;
+      }
+    }
+    .filter-section {
+      display: grid;
+      gap: 0.55rem;
+      padding: 0.7rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+    }
+    .filter-section > h4 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .filter-section > h4 i { color: var(--accent); font-size: 0.9rem; }
+    .filter-row { display: grid; gap: 0.3rem; }
+    .filter-row > span {
+      color: var(--muted); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .chip {
+      border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted);
+      padding: 0.28rem 0.65rem; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.is-on { color: #241804; background: var(--accent); border-color: transparent; }
+    .chip.is-teal.is-on { color: #08251d; background: var(--teal); }
+    .range-row { display: flex; align-items: center; gap: 0.55rem; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .range-row em { font-style: normal; color: var(--ink); font-size: 0.72rem; font-weight: 700; min-width: 4.5rem; }
+    .filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      grid-column: 1 / -1;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border: 1px solid transparent; border-radius: 999px; padding: 0.48rem 0.9rem;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-gold { color: #241804; background: var(--accent); }
+    .btn-teal { color: #08251d; background: var(--teal); }
+    .btn-ghost { color: var(--muted); background: transparent; border-color: var(--line); }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+    @media (min-width: 720px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { padding: 0.65rem 0.75rem; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); }
+    .kpi small { display: block; color: var(--muted); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em; }
+    .kpi b {
+      display: block; margin-top: 0.25rem; font-family: var(--font-display); font-size: 1rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kpi b.gold { color: var(--accent); }
+    .grid-2 { display: grid; gap: 0.85rem; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1.1fr 0.9fr; } }
+    .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 0.8rem; }
+    .panel h3 { margin: 0 0 0.65rem; font-family: var(--font-display); font-size: 0.86rem; }
+    .chart-wrap { position: relative; height: 11.5rem; }
+    .dept-list { display: grid; gap: 0.45rem; }
+    .dept-row {
+      display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 0.5rem; align-items: center; font-size: 0.74rem;
+    }
+    .dept-row span { color: var(--muted); }
+    .dept-row em { font-style: normal; color: var(--ink); font-weight: 700; }
+    .bar { height: 0.42rem; border-radius: 999px; background: rgba(232, 240, 235, 0.08); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), var(--accent)); }
+
+    /* Report builder */
+    .builder {
+      display: grid; gap: 0.75rem;
+    }
+    @media (min-width: 860px) {
+      .builder { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+    }
+    .palette, .canvas {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 0.75rem;
+      min-height: 12rem;
+    }
+    .palette h3, .canvas h3 {
+      margin: 0 0 0.55rem; font-family: var(--font-display); font-size: 0.82rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .hint { color: var(--muted); font-size: 0.7rem; font-weight: 500; }
+    .field-list { display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 2.5rem; }
+    .field {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.4rem 0.65rem; border: 1px dashed rgba(212, 162, 76, 0.45);
+      border-radius: 9px; background: var(--accent-soft); color: var(--accent);
+      font-size: 0.74rem; font-weight: 700; cursor: grab; user-select: none;
+    }
+    .field:active { cursor: grabbing; }
+    .field.in-canvas {
+      border-style: solid; color: var(--ink); background: var(--panel-2); border-color: var(--line);
+    }
+    .field .rm {
+      border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 0; line-height: 1;
+    }
+    .dropzone {
+      min-height: 7.5rem; border: 1.5px dashed rgba(232, 240, 235, 0.2); border-radius: 10px;
+      padding: 0.55rem; background: rgba(12, 18, 16, 0.35); transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .dropzone.is-over {
+      border-color: rgba(212, 162, 76, 0.7); background: rgba(212, 162, 76, 0.08);
+    }
+    .dropzone.is-empty::before {
+      content: attr(data-empty);
+      display: grid; place-items: center; min-height: 6.5rem;
+      color: var(--muted); font-size: 0.78rem; text-align: center; padding: 0.5rem;
+    }
+    .builder-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; grid-column: 1 / -1; }
+    .report-paper {
+      border: 1px solid var(--line); border-radius: 10px; background: #f3f4ef; color: #1d2e28;
+      padding: 1rem 1.1rem; animation: pop 0.25s ease;
+    }
+    .report-paper[hidden] { display: none !important; }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(0.35rem); }
+      to { opacity: 1; transform: none; }
+    }
+    .report-paper header {
+      display: flex; justify-content: space-between; gap: 0.75rem;
+      padding-bottom: 0.65rem; border-bottom: 2px solid rgba(29, 46, 40, 0.15); margin-bottom: 0.75rem;
+    }
+    .report-paper h4 { margin: 0; font-family: var(--font-display); font-size: 0.95rem; }
+    .report-paper header small { display: block; margin-top: 0.2rem; color: #5d7268; font-size: 0.7rem; }
+    .report-meta { text-align: right; font-size: 0.68rem; color: #5d7268; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    th {
+      text-align: left; color: #5d7268; font-size: 0.6rem; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.35rem 0.25rem; border-bottom: 1px solid rgba(29, 46, 40, 0.15);
+    }
+    td { padding: 0.4rem 0.25rem; border-bottom: 1px solid rgba(29, 46, 40, 0.08); }
+    td.num, th.num { text-align: right; }
+    .report-foot {
+      display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem;
+      padding-top: 0.65rem; border-top: 2px solid rgba(29, 46, 40, 0.15);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(1rem);
+      background: #1e2823; color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
+      padding: 0.55rem 1.1rem; font-size: 0.78rem; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease; z-index: 40; max-width: min(92vw, 36rem);
+    }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%); }
+    .toast.is-alert { border-color: rgba(212, 162, 76, 0.5); color: #f0d9a8; }
+    @media print {
+      body * { visibility: hidden; }
+      .report-paper, .report-paper * { visibility: visible; }
+      .report-paper { position: absolute; inset: 1rem; background: white; border: none; }
+      .topbar, .live-bar, .toast { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
+      <div>
+        <h1 data-i18n="page.h1">BI and operational reporting — Aquafoods</h1>
+        <p class="safe-note" data-i18n="page.note">Illustrative demo with <strong>fictitious data</strong>. Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.</p>
+      </div>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" data-i18n="page.back" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);">&larr; Back to portfolio</a>
+  </header>
+
+  <div class="shell">
+    <div class="live-bar">
+      <span class="live-pill"><i></i> <span data-i18n="live">Live data</span></span>
+    </div>
+
+    <div class="device" id="device">
+      <div class="app">
+        <div class="tabs">
+          <button class="tab is-on" type="button" data-view="dash" data-i18n="tab.dash">BI Dashboard</button>
+          <button class="tab" type="button" data-view="report" data-i18n="tab.report">Dynamic report</button>
+        </div>
+
+        <section class="dash-view" id="dashView">
+          <button class="filter-toggle" type="button" id="btnFilters" aria-expanded="false">
+            <span><i class="bi bi-funnel"></i> <span data-i18n="f.toggle">Filters</span></span>
+            <span class="count" id="filterCount">0</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="filter-board" id="filterBoard">
+            <div class="filter-section">
+              <h4><i class="bi bi-layers"></i> <span data-i18n="f.sec.scope">Scope</span></h4>
+              <div class="filter-row">
+                <span data-i18n="f.modules">Modules</span>
+                <div class="chips" id="modChips"></div>
+              </div>
+              <div class="filter-row">
+                <span data-i18n="f.depts">Departments</span>
+                <div class="chips" id="deptChips"></div>
+              </div>
+            </div>
+
+            <div class="filter-section">
+              <h4><i class="bi bi-calendar3"></i> <span data-i18n="f.sec.period">Period</span></h4>
+              <div class="filter-row">
+                <span data-i18n="f.months">Months</span>
+                <div class="chips" id="monthChips"></div>
+              </div>
+            </div>
+
+            <div class="filter-section filter-values">
+              <h4><i class="bi bi-sliders"></i> <span data-i18n="f.sec.values">Values</span></h4>
+              <div class="filter-row">
+                <span data-i18n="f.currency">Currency</span>
+                <div class="chips" id="curChips">
+                  <button class="chip is-teal is-on" type="button" data-cur="CRC">CRC ₡</button>
+                  <button class="chip is-teal" type="button" data-cur="USD">USD $</button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <span data-i18n="f.max">Max amount</span>
+                <div class="range-row">
+                  <input type="range" id="maxRange" min="20" max="100" value="100" />
+                  <em id="maxLabel" data-i18n="f.noLimit">No limit</em>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <button class="btn btn-ghost" type="button" id="btnReset"><i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="f.reset">Reset filters</span></button>
+            </div>
+          </div>
+          <div class="kpis" id="kpis"></div>
+          <div class="grid-2">
+            <div class="panel">
+              <h3 data-i18n="chart.trend">Trend</h3>
+              <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <h3 data-i18n="chart.depts">By department</h3>
+              <div class="dept-list" id="deptList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="report-view" id="reportView" hidden>
+          <div class="builder">
+            <div class="palette">
+              <h3><span data-i18n="builder.available">Available fields</span> <span class="hint" data-i18n="builder.drag">Drag into the report</span></h3>
+              <div class="field-list" id="palette"></div>
+            </div>
+            <div class="canvas">
+              <h3><span data-i18n="builder.canvas">Your report</span> <span class="hint" id="canvasCount">0</span></h3>
+              <div class="dropzone is-empty" id="dropzone" data-empty=""></div>
+            </div>
+            <div class="builder-actions">
+              <button class="btn btn-gold" type="button" id="btnLoad"><i class="bi bi-cloud-download"></i> <span data-i18n="btn.load">Load data</span></button>
+              <button class="btn btn-teal" type="button" id="btnExport" disabled><i class="bi bi-file-earmark-excel"></i> <span data-i18n="btn.export">Export Excel</span></button>
+              <button class="btn btn-ghost" type="button" id="btnPdf" disabled><i class="bi bi-filetype-pdf"></i> <span data-i18n="btn.pdf">Export PDF</span></button>
+              <button class="btn btn-ghost" type="button" id="btnPrint" disabled><i class="bi bi-printer"></i> <span data-i18n="btn.print">Print</span></button>
+              <button class="btn btn-ghost" type="button" id="btnClear"><i class="bi bi-trash"></i> <span data-i18n="btn.clear">Clear</span></button>
+            </div>
+          </div>
+          <article class="report-paper" id="reportPaper" hidden></article>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — BI and operational reporting",
+        "page.h1": "BI and operational reporting — Aquafoods",
+        "page.note": "Illustrative demo with <strong>fictitious data</strong>. Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.",
+        "page.back": "&larr; Back to portfolio",
+        "live": "Live data",
+        "tab.dash": "BI Dashboard", "tab.report": "Dynamic report",
+        "f.modules": "Modules", "f.depts": "Departments", "f.currency": "Currency", "f.months": "Months",
+        "f.max": "Max amount", "f.noLimit": "No limit", "f.reset": "Reset filters",
+        "f.toggle": "Filters",
+        "f.sec.scope": "Scope", "f.sec.period": "Period", "f.sec.values": "Values",
+        "mod.purchases": "Purchases", "mod.fuel": "Fuel", "mod.expenses": "Expenses", "mod.productivity": "Productivity",
+        "dept.ops": "Operations", "dept.plant": "Plant", "dept.war": "Warehouse", "dept.maint": "Maintenance",
+        "chart.trend": "Trend", "chart.depts": "By department",
+        "kpi.total": "Filtered total", "kpi.avg": "Average", "kpi.top": "Top department", "kpi.delta": "vs previous",
+        "builder.available": "Available fields", "builder.drag": "Drag into the report",
+        "builder.canvas": "Your report", "builder.empty": "Drop the fields you want to see here",
+        "btn.load": "Load data", "btn.export": "Export Excel", "btn.pdf": "Export PDF", "btn.print": "Print", "btn.clear": "Clear",
+        "report.title": "Custom operational report",
+        "report.subtitle": "Aquafoods / Grupo ACI · Built by the user · SQL live source",
+        "report.generated": "Generated", "report.total": "Rows loaded",
+        "toast.needFields": "Add at least one field to the report",
+        "toast.loading": "Loading data from SQL…",
+        "toast.loaded": n => `Data loaded · ${n} rows`,
+        "toast.excel": "Excel export simulated (.xlsx)",
+        "toast.pdf": "PDF export simulated",
+        "toast.print": "Opening print preview…",
+        "toast.needLoad": "Load data before exporting",
+        locale: "en-US", months: ["Jan","Feb","Mar","Apr","May","Jun"],
+        fields: {
+          dept: "Department", module: "Module", concept: "Concept", amount: "Amount",
+          liters: "Liters", units: "Units", date: "Date", provider: "Supplier", status: "Status"
+        }
+      },
+      es: {
+        "page.title": "Demo — BI y reportería operativa",
+        "page.h1": "BI y reportería operativa — Aquafoods",
+        "page.note": "Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "page.back": "&larr; Volver al portafolio",
+        "live": "Datos en vivo",
+        "tab.dash": "Dashboard BI", "tab.report": "Reporte dinámico",
+        "f.modules": "Módulos", "f.depts": "Departamentos", "f.currency": "Moneda", "f.months": "Meses",
+        "f.max": "Monto máximo", "f.noLimit": "Sin límite", "f.reset": "Restablecer filtros",
+        "f.toggle": "Filtros",
+        "f.sec.scope": "Alcance", "f.sec.period": "Período", "f.sec.values": "Valores",
+        "mod.purchases": "Compras", "mod.fuel": "Combustible", "mod.expenses": "Gastos", "mod.productivity": "Productividad",
+        "dept.ops": "Operaciones", "dept.plant": "Planta", "dept.war": "Bodega", "dept.maint": "Mantenimiento",
+        "chart.trend": "Tendencia", "chart.depts": "Por departamento",
+        "kpi.total": "Total filtrado", "kpi.avg": "Promedio", "kpi.top": "Depto. líder", "kpi.delta": "vs período ant.",
+        "builder.available": "Campos disponibles", "builder.drag": "Arrástralos al reporte",
+        "builder.canvas": "Tu reporte", "builder.empty": "Suelta aquí los elementos que quieres ver",
+        "btn.load": "Cargar información", "btn.export": "Exportar Excel", "btn.pdf": "Exportar PDF", "btn.print": "Imprimir", "btn.clear": "Limpiar",
+        "report.title": "Reporte operativo personalizado",
+        "report.subtitle": "Aquafoods / Grupo ACI · Construido por el usuario · Fuente SQL en vivo",
+        "report.generated": "Generado", "report.total": "Filas cargadas",
+        "toast.needFields": "Agrega al menos un campo al reporte",
+        "toast.loading": "Cargando información desde SQL…",
+        "toast.loaded": n => `Información cargada · ${n} filas`,
+        "toast.excel": "Exportación Excel simulada (.xlsx)",
+        "toast.pdf": "Exportación PDF simulada",
+        "toast.print": "Abriendo vista de impresión…",
+        "toast.needLoad": "Carga la información antes de exportar",
+        locale: "es-CR", months: ["Ene","Feb","Mar","Abr","May","Jun"],
+        fields: {
+          dept: "Departamento", module: "Módulo", concept: "Concepto", amount: "Monto",
+          liters: "Litros", units: "Unidades", date: "Fecha", provider: "Proveedor", status: "Estado"
+        }
+      },
+      pt: {
+        "page.title": "Demo — BI e relatórios operacionais",
+        "page.h1": "BI e relatórios operacionais — Aquafoods",
+        "page.note": "Demo ilustrativa com <strong>dados fictícios</strong>. Representação próxima ao projeto real; não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "page.back": "&larr; Voltar ao portfólio",
+        "live": "Dados ao vivo",
+        "tab.dash": "Dashboard BI", "tab.report": "Relatório dinâmico",
+        "f.modules": "Módulos", "f.depts": "Departamentos", "f.currency": "Moeda", "f.months": "Meses",
+        "f.max": "Valor máximo", "f.noLimit": "Sem limite", "f.reset": "Redefinir filtros",
+        "f.toggle": "Filtros",
+        "f.sec.scope": "Escopo", "f.sec.period": "Período", "f.sec.values": "Valores",
+        "mod.purchases": "Compras", "mod.fuel": "Combustível", "mod.expenses": "Despesas", "mod.productivity": "Produtividade",
+        "dept.ops": "Operações", "dept.plant": "Planta", "dept.war": "Armazém", "dept.maint": "Manutenção",
+        "chart.trend": "Tendência", "chart.depts": "Por departamento",
+        "kpi.total": "Total filtrado", "kpi.avg": "Média", "kpi.top": "Depto. líder", "kpi.delta": "vs período ant.",
+        "builder.available": "Campos disponíveis", "builder.drag": "Arraste para o relatório",
+        "builder.canvas": "Seu relatório", "builder.empty": "Solte aqui os elementos que deseja ver",
+        "btn.load": "Carregar informação", "btn.export": "Exportar Excel", "btn.pdf": "Exportar PDF", "btn.print": "Imprimir", "btn.clear": "Limpar",
+        "report.title": "Relatório operacional personalizado",
+        "report.subtitle": "Aquafoods / Grupo ACI · Construído pelo usuário · Fonte SQL ao vivo",
+        "report.generated": "Gerado", "report.total": "Linhas carregadas",
+        "toast.needFields": "Adicione pelo menos um campo ao relatório",
+        "toast.loading": "Carregando informação do SQL…",
+        "toast.loaded": n => `Informação carregada · ${n} linhas`,
+        "toast.excel": "Exportação Excel simulada (.xlsx)",
+        "toast.pdf": "Exportação PDF simulada",
+        "toast.print": "Abrindo visualização de impressão…",
+        "toast.needLoad": "Carregue a informação antes de exportar",
+        locale: "pt-BR", months: ["Jan","Fev","Mar","Abr","Mai","Jun"],
+        fields: {
+          dept: "Departamento", module: "Módulo", concept: "Conceito", amount: "Valor",
+          liters: "Litros", units: "Unidades", date: "Data", provider: "Fornecedor", status: "Status"
+        }
+      }
+    };
+
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (typeof T[k] === "string") el.innerHTML = T[k];
+    });
+
+    const MODULES = ["purchases", "fuel", "expenses", "productivity"];
+    const DEPTS = ["ops", "plant", "war", "maint"];
+    const FIELD_IDS = ["dept", "module", "concept", "amount", "liters", "units", "date", "provider", "status"];
+    const USD = 505;
+
+    const ROWS = [
+      { module: "purchases", dept: "ops", concept: "OC-8841", amount: 1850000, liters: 0, units: 12, date: "2026-06-03", provider: "AgroSur", status: "OK", month: 5 },
+      { module: "purchases", dept: "plant", concept: "OC-8847", amount: 2420000, liters: 0, units: 8, date: "2026-06-08", provider: "TecnoCR", status: "OK", month: 5 },
+      { module: "purchases", dept: "war", concept: "OC-8852", amount: 960000, liters: 0, units: 20, date: "2026-05-14", provider: "PackLatam", status: "Pending", month: 4 },
+      { module: "fuel", dept: "ops", concept: "Hino FG", amount: 157300, liters: 260, units: 1, date: "2026-06-02", provider: "Recope", status: "OK", month: 5 },
+      { module: "fuel", dept: "maint", concept: "Hilux", amount: 87725, liters: 145, units: 1, date: "2026-06-11", provider: "Recope", status: "OK", month: 5 },
+      { module: "fuel", dept: "war", concept: "Yale", amount: 34200, liters: 90, units: 1, date: "2026-04-22", provider: "Gas LP", status: "OK", month: 3 },
+      { module: "expenses", dept: "plant", concept: "Services", amount: 1250000, liters: 0, units: 3, date: "2026-06-01", provider: "ServiPlus", status: "OK", month: 5 },
+      { module: "expenses", dept: "maint", concept: "Parts", amount: 980000, liters: 0, units: 15, date: "2026-05-19", provider: "Repuestos SA", status: "OK", month: 4 },
+      { module: "expenses", dept: "ops", concept: "Logistics", amount: 870000, liters: 0, units: 6, date: "2026-03-28", provider: "LogiCR", status: "OK", month: 2 },
+      { module: "productivity", dept: "plant", concept: "Line A", amount: 0, liters: 0, units: 1240, date: "2026-06-10", provider: "—", status: "OK", month: 5 },
+      { module: "productivity", dept: "plant", concept: "Line B", amount: 0, liters: 0, units: 1185, date: "2026-06-10", provider: "—", status: "OK", month: 5 },
+      { module: "productivity", dept: "war", concept: "Picking", amount: 0, liters: 0, units: 740, date: "2026-05-30", provider: "—", status: "OK", month: 4 }
+    ];
+
+    let currency = "CRC";
+    let selectedMods = new Set(MODULES);
+    let selectedDepts = new Set(DEPTS);
+    let selectedMonths = new Set([0,1,2,3,4,5]);
+    let maxPct = 100;
+    let chart;
+    let selectedFields = [];
+    let loadedRows = null;
+    let dragField = null;
+
+    function $(id) { return document.getElementById(id); }
+    function money(n) {
+      const v = currency === "USD" ? n / USD : n;
+      const sym = currency === "USD" ? "$" : "₡";
+      return sym + Math.round(v).toLocaleString(T.locale);
+    }
+    function showToast(msg, alert) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.toggle("is-alert", !!alert);
+      t.classList.add("is-visible");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove("is-visible"), 2400);
+    }
+
+    function renderChips(container, items, selected, keyPrefix, onToggle, multi = true) {
+      container.innerHTML = items.map(id => `
+        <button class="chip ${selected.has(id) ? "is-on" : ""}" type="button" data-id="${id}">
+          ${T[keyPrefix + id] || id}
+        </button>`).join("");
+      container.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (multi) {
+            if (selected.has(id) && selected.size === 1) return;
+            selected.has(id) ? selected.delete(id) : selected.add(id);
+          } else {
+            selected.clear(); selected.add(id);
+          }
+          onToggle();
+        });
+      });
+    }
+
+    function filteredRows() {
+      const maxAmount = Math.max(...ROWS.map(r => r.amount || 1)) * (maxPct / 100);
+      return ROWS.filter(r =>
+        selectedMods.has(r.module) &&
+        selectedDepts.has(r.dept) &&
+        selectedMonths.has(r.month) &&
+        (r.amount === 0 || r.amount <= maxAmount)
+      );
+    }
+
+    function updateFilterCount() {
+      const active =
+        (selectedMods.size < MODULES.length ? 1 : 0) +
+        (selectedDepts.size < DEPTS.length ? 1 : 0) +
+        (selectedMonths.size < 6 ? 1 : 0) +
+        (currency !== "CRC" ? 1 : 0) +
+        (maxPct < 100 ? 1 : 0);
+      const el = $("filterCount");
+      if (el) el.textContent = String(active);
+    }
+
+    function setFiltersOpen(open) {
+      const btn = $("btnFilters");
+      const board = $("filterBoard");
+      if (!btn || !board) return;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      board.classList.toggle("is-open", open);
+    }
+
+    function refreshDash() {
+      renderChips($("modChips"), MODULES, selectedMods, "mod.", refreshDash);
+      renderChips($("deptChips"), DEPTS, selectedDepts, "dept.", refreshDash);
+      $("monthChips").innerHTML = T.months.map((m, i) => `
+        <button class="chip ${selectedMonths.has(i) ? "is-on" : ""}" type="button" data-i="${i}">${m}</button>`).join("");
+      $("monthChips").querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.i);
+          if (selectedMonths.has(i) && selectedMonths.size === 1) return;
+          selectedMonths.has(i) ? selectedMonths.delete(i) : selectedMonths.add(i);
+          refreshDash();
+        });
+      });
+
+      $("maxLabel").textContent = maxPct >= 100 ? T["f.noLimit"] : money(Math.max(...ROWS.map(r => r.amount)) * maxPct / 100);
+      updateFilterCount();
+
+      const rows = filteredRows();
+      const moneyRows = rows.filter(r => r.amount > 0);
+      const total = moneyRows.reduce((s, r) => s + r.amount, 0);
+      const avg = moneyRows.length ? total / moneyRows.length : 0;
+      const deptScore = Object.fromEntries(DEPTS.map(d => [d, rows.filter(r => r.dept === d).length]));
+      const top = Object.entries(deptScore).sort((a, b) => b[1] - a[1])[0][0];
+      const series = T.months.map((_, i) => rows.filter(r => r.month === i).reduce((s, r) => s + (r.amount || r.units * 1000), 0));
+      const delta = series[0] ? ((series.at(-1) - series[0]) / series[0] * 100) : 0;
+
+      $("kpis").innerHTML = `
+        <div class="kpi"><small>${T["kpi.total"]}</small><b class="gold">${money(total)}</b></div>
+        <div class="kpi"><small>${T["kpi.avg"]}</small><b>${money(avg)}</b></div>
+        <div class="kpi"><small>${T["kpi.top"]}</small><b>${T["dept." + top]}</b></div>
+        <div class="kpi"><small>${T["kpi.delta"]}</small><b class="${delta >= 0 ? "gold" : ""}">${(delta >= 0 ? "+" : "") + delta.toFixed(1)}%</b></div>`;
+
+      const maxD = Math.max(...Object.values(deptScore), 1);
+      $("deptList").innerHTML = DEPTS.map(d => `
+        <div class="dept-row">
+          <span>${T["dept." + d]}</span>
+          <div class="bar"><i style="width:${Math.round(deptScore[d] / maxD * 100)}%"></i></div>
+          <em>${Math.round(deptScore[d] / rows.length * 100 || 0)}%</em>
+        </div>`).join("");
+
+      if (chart) chart.destroy();
+      chart = new Chart($("trendChart"), {
+        type: "line",
+        data: {
+          labels: T.months,
+          datasets: [{
+            data: series, borderColor: "#d4a24c", backgroundColor: "rgba(212,162,76,0.18)",
+            fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: "#4aa58d"
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#9aada3", font: { size: 10 } }, grid: { color: "rgba(232,240,235,0.06)" } },
+            y: { ticks: { color: "#9aada3", font: { size: 10 } }, grid: { color: "rgba(232,240,235,0.06)" } }
+          }
+        }
+      });
+    }
+
+    function cellValue(row, field) {
+      switch (field) {
+        case "dept": return T["dept." + row.dept];
+        case "module": return T["mod." + row.module];
+        case "concept": return row.concept;
+        case "amount": return row.amount ? money(row.amount) : "—";
+        case "liters": return row.liters ? row.liters + " L" : "—";
+        case "units": return row.units ? row.units.toLocaleString(T.locale) : "—";
+        case "date": return row.date;
+        case "provider": return row.provider;
+        case "status": return row.status;
+        default: return "—";
+      }
+    }
+
+    function renderPalette() {
+      const available = FIELD_IDS.filter(id => !selectedFields.includes(id));
+      $("palette").innerHTML = available.map(id => `
+        <span class="field" draggable="true" data-field="${id}">
+          <i class="bi bi-grip-vertical"></i>${T.fields[id]}
+        </span>`).join("") || `<span class="hint">${LANG === "es" ? "Todos los campos están en el reporte" : "All fields are in the report"}</span>`;
+      bindDrag($("palette"));
+    }
+
+    function renderCanvas() {
+      const zone = $("dropzone");
+      zone.classList.toggle("is-empty", selectedFields.length === 0);
+      $("canvasCount").textContent = String(selectedFields.length);
+      if (!selectedFields.length) { zone.innerHTML = ""; return; }
+      zone.innerHTML = selectedFields.map(id => `
+        <span class="field in-canvas" draggable="true" data-field="${id}">
+          <i class="bi bi-grip-vertical"></i>${T.fields[id]}
+          <button class="rm" type="button" data-rm="${id}" aria-label="remove">&times;</button>
+        </span>`).join("");
+      bindDrag(zone);
+      zone.querySelectorAll("[data-rm]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          selectedFields = selectedFields.filter(f => f !== btn.dataset.rm);
+          loadedRows = null;
+          setExportEnabled(false);
+          $("reportPaper").hidden = true;
+          renderPalette();
+          renderCanvas();
+        });
+      });
+    }
+
+    function bindDrag(root) {
+      root.querySelectorAll(".field[draggable]").forEach(el => {
+        el.addEventListener("dragstart", e => {
+          dragField = el.dataset.field;
+          e.dataTransfer.setData("text/plain", dragField);
+          e.dataTransfer.effectAllowed = "move";
+        });
+      });
+    }
+
+    function setExportEnabled(on) {
+      ["btnExport", "btnPdf", "btnPrint"].forEach(id => $(id).disabled = !on);
+    }
+
+    function loadReport() {
+      if (!selectedFields.length) { showToast(T["toast.needFields"], true); return; }
+      showToast(T["toast.loading"]);
+      setTimeout(() => {
+        loadedRows = filteredRows().slice(0, 10);
+        const now = new Date().toLocaleString(T.locale);
+        $("reportPaper").hidden = false;
+        $("reportPaper").innerHTML = `
+          <header>
+            <div>
+              <h4>${T["report.title"]}</h4>
+              <small>${T["report.subtitle"]}</small>
+            </div>
+            <div class="report-meta">${T["report.generated"]}: ${now}</div>
+          </header>
+          <table>
+            <thead><tr>${selectedFields.map(f => `<th ${["amount","liters","units"].includes(f) ? 'class="num"' : ""}>${T.fields[f]}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${loadedRows.map(row => `
+                <tr>${selectedFields.map(f => `<td ${["amount","liters","units"].includes(f) ? 'class="num"' : ""}>${cellValue(row, f)}</td>`).join("")}</tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <div class="report-foot"><span>${T["report.total"]}</span><span>${loadedRows.length}</span></div>`;
+        setExportEnabled(true);
+        showToast(T["toast.loaded"](loadedRows.length));
+      }, 450);
+    }
+
+    // Tabs
+    function setView(next) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === next));
+      $("dashView").hidden = next !== "dash";
+      $("reportView").hidden = next !== "report";
+    }
+
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+    $("btnFilters").addEventListener("click", () => {
+      const open = $("btnFilters").getAttribute("aria-expanded") !== "true";
+      setFiltersOpen(open);
+    });
+    $("curChips").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cur]");
+      if (!btn) return;
+      currency = btn.dataset.cur;
+      $("curChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("is-on", c === btn));
+      refreshDash();
+      if (loadedRows) loadReport();
+    });
+    $("maxRange").addEventListener("input", e => { maxPct = Number(e.target.value); refreshDash(); });
+    $("btnReset").addEventListener("click", () => {
+      selectedMods = new Set(MODULES);
+      selectedDepts = new Set(DEPTS);
+      selectedMonths = new Set([0,1,2,3,4,5]);
+      maxPct = 100; $("maxRange").value = 100; currency = "CRC";
+      $("curChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("is-on", c.dataset.cur === "CRC"));
+      refreshDash();
+    });
+
+    const dropzone = $("dropzone");
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("is-over"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-over"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("is-over");
+      const id = e.dataTransfer.getData("text/plain") || dragField;
+      if (!id || selectedFields.includes(id)) return;
+      selectedFields.push(id);
+      loadedRows = null;
+      setExportEnabled(false);
+      $("reportPaper").hidden = true;
+      renderPalette();
+      renderCanvas();
+    });
+
+    // click-to-add for mobile / accessibility
+    $("palette").addEventListener("click", e => {
+      const field = e.target.closest("[data-field]");
+      if (!field || !field.closest("#palette")) return;
+      const id = field.dataset.field;
+      if (selectedFields.includes(id)) return;
+      selectedFields.push(id);
+      loadedRows = null;
+      setExportEnabled(false);
+      $("reportPaper").hidden = true;
+      renderPalette();
+      renderCanvas();
+    });
+
+    $("btnLoad").addEventListener("click", loadReport);
+    $("btnClear").addEventListener("click", () => {
+      selectedFields = []; loadedRows = null; setExportEnabled(false);
+      $("reportPaper").hidden = true; renderPalette(); renderCanvas();
+    });
+    $("btnExport").addEventListener("click", () => loadedRows ? showToast(T["toast.excel"]) : showToast(T["toast.needLoad"], true));
+    $("btnPdf").addEventListener("click", () => loadedRows ? showToast(T["toast.pdf"]) : showToast(T["toast.needLoad"], true));
+    $("btnPrint").addEventListener("click", () => {
+      if (!loadedRows) { showToast(T["toast.needLoad"], true); return; }
+      showToast(T["toast.print"]);
+      setTimeout(() => window.print(), 300);
+    });
+
+    // fix dropzone empty attr after $ helper exists
+    $("dropzone").dataset.empty = T["builder.empty"];
+
+    setView("dash");
+    renderPalette();
+    renderCanvas();
+    refreshDash();
+    if (window.matchMedia("(max-width: 540px)").matches) setFiltersOpen(false);
+  </script>
+</body>
+</html>

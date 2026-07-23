@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — Dashboard BI de gastos y compras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --teal: #3d8f7a;
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .demo-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .demo-header h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+    }
+
+    .demo-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .demo-note strong { color: var(--accent); }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid var(--line);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .back-link:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+
+    .board {
+      display: grid;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem 2rem;
+      max-width: 1400px;
+      margin-inline: auto;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+    }
+
+    .kpi-label {
+      margin: 0 0 0.25rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .charts {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 980px) {
+      .charts { grid-template-columns: 1fr 1.6fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      min-width: 0;
+    }
+
+    .panel h2 {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .chart-wrap { position: relative; height: 260px; }
+    .chart-wrap.tall { height: 320px; }
+
+    .filters {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 980px) {
+      .filters { grid-template-columns: 2.2fr 1fr 1.1fr 1.4fr; }
+    }
+
+    .filters .kpi-label {
+      margin-bottom: 0.4rem;
+      font-size: 0.68rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover { color: var(--ink); }
+
+    .chip.is-on {
+      background: rgba(212, 162, 76, 0.14);
+      border-color: rgba(212, 162, 76, 0.55);
+      color: var(--accent);
+    }
+
+    .chip-teal.is-on {
+      background: rgba(61, 143, 122, 0.16);
+      border-color: rgba(61, 143, 122, 0.6);
+      color: #6fc7ad;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .months {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 0.22rem;
+    }
+
+    .month {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0.28rem 0;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .month.is-on {
+      background: rgba(212, 162, 76, 0.14);
+      border-color: rgba(212, 162, 76, 0.55);
+      color: var(--accent);
+    }
+
+    .reset-btn {
+      margin-top: 0.5rem;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.32rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+  </style>
+</head>
+<body>
+  <header class="demo-header">
+    <div>
+      <h1 data-i18n="header.title"><i class="bi bi-bar-chart-fill" style="color: var(--accent)"></i> Dashboard BI — Gastos y compras</h1>
+      <p class="demo-note" data-i18n="header.note"><strong>Demo ilustrativa con datos ficticios.</strong> Representación cercana al proyecto real (SAP HANA); no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.</p>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);" data-i18n="back.portfolio">&larr; Volver al portafolio</a>
+  </header>
+
+  <main class="board">
+    <section class="kpis">
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="kpi.total">Gasto total</p>
+        <p class="kpi-value" id="kpiTotal">—</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="kpi.orders">Órdenes</p>
+        <p class="kpi-value" id="kpiOrders">—</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="kpi.topProvider">Proveedor principal</p>
+        <p class="kpi-value" id="kpiTop">—</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="kpi.monthlyAverage">Promedio mensual</p>
+        <p class="kpi-value" id="kpiAvg">—</p>
+      </article>
+    </section>
+
+    <section class="charts">
+      <div style="display: grid; gap: 1rem; min-width: 0;">
+        <div class="panel">
+          <h2 data-i18n="chart.byProvider">Gasto por proveedor</h2>
+          <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2 data-i18n="chart.byItem">Gasto por artículo</h2>
+          <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="chart.providerShare">Participación de proveedores por artículo (%)</h2>
+        <div class="chart-wrap tall"><canvas id="stackChart"></canvas></div>
+        <div class="panel" style="margin-top: 0.85rem; padding: 0.7rem 0.85rem 0.8rem;">
+          <h2 style="margin-bottom: 0.55rem; font-size: 0.78rem;" data-i18n="filters.title">Filtros</h2>
+          <div class="filters">
+            <div>
+              <p class="kpi-label" data-i18n="filters.items">Artículos</p>
+              <div class="chips" id="itemChips"></div>
+            </div>
+            <div>
+              <p class="kpi-label" data-i18n="filters.currency">Moneda</p>
+              <div class="chips" id="currencyChips">
+                <button class="chip chip-teal is-on" data-cur="CRC">CRC ₡</button>
+                <button class="chip chip-teal" data-cur="USD">USD $</button>
+              </div>
+              <p class="kpi-label" style="margin-top: 0.65rem;" data-i18n="filters.maxPrice">Precio máx. por orden</p>
+              <div class="range-row">
+                <input type="range" id="priceRange" min="10" max="100" value="100" />
+                <span id="priceLabel" data-i18n="price.noLimit">Sin límite</span>
+              </div>
+            </div>
+            <div>
+              <p class="kpi-label" data-i18n="filters.providers">Proveedores</p>
+              <div class="chips" id="providerChips"></div>
+            </div>
+            <div>
+              <p class="kpi-label" data-i18n="filters.months">Meses 2025</p>
+              <div class="months" id="monthBtns"></div>
+              <button class="reset-btn" id="resetBtn" data-i18n="filters.reset"><i class="bi bi-arrow-counterclockwise"></i> Restablecer filtros</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) window.location.reload();
+    });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — BI Dashboard for Expenses and Purchases",
+        "header.title": '<i class="bi bi-bar-chart-fill" style="color: var(--accent)"></i> BI Dashboard — Expenses and purchases',
+        "header.note": "<strong>Illustrative demo with fictitious data.</strong> Close representation of the real project (SAP HANA) — not identical, for confidentiality, privacy, and IP reasons.",
+        "back.portfolio": "&larr; Back to portfolio",
+        "kpi.total": "Total expenses",
+        "kpi.orders": "Orders",
+        "kpi.topProvider": "Top supplier",
+        "kpi.monthlyAverage": "Monthly average",
+        "chart.byProvider": "Expenses by supplier",
+        "chart.byItem": "Expenses by item",
+        "chart.providerShare": "Supplier share by item (%)",
+        "filters.title": "Filters",
+        "filters.items": "Items",
+        "filters.currency": "Currency",
+        "filters.maxPrice": "Max. price per order",
+        "price.noLimit": "No limit",
+        "filters.providers": "Suppliers",
+        "filters.months": "Months 2025",
+        "filters.reset": '<i class="bi bi-arrow-counterclockwise"></i> Reset filters',
+        "chart.expense": "Expenses",
+        "items": ["Headphones", "Keyboards", "Mouse", "Monitors", "RAM", "UPS", "Network cables", "USB hub", "Label makers", "Testers", "Crimpers", "Multimeters"],
+        "months": ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP"]
+      },
+      es: {
+        "page.title": "Demo — Dashboard BI de gastos y compras",
+        "header.title": '<i class="bi bi-bar-chart-fill" style="color: var(--accent)"></i> Dashboard BI — Gastos y compras',
+        "header.note": "<strong>Demo ilustrativa con datos ficticios.</strong> Representación cercana al proyecto real (SAP HANA); no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "back.portfolio": "&larr; Volver al portafolio",
+        "kpi.total": "Gasto total",
+        "kpi.orders": "Órdenes",
+        "kpi.topProvider": "Proveedor principal",
+        "kpi.monthlyAverage": "Promedio mensual",
+        "chart.byProvider": "Gasto por proveedor",
+        "chart.byItem": "Gasto por artículo",
+        "chart.providerShare": "Participación de proveedores por artículo (%)",
+        "filters.title": "Filtros",
+        "filters.items": "Artículos",
+        "filters.currency": "Moneda",
+        "filters.maxPrice": "Precio máx. por orden",
+        "price.noLimit": "Sin límite",
+        "filters.providers": "Proveedores",
+        "filters.months": "Meses 2025",
+        "filters.reset": '<i class="bi bi-arrow-counterclockwise"></i> Restablecer filtros',
+        "chart.expense": "Gasto",
+        "items": ["Audífonos", "Teclados", "Mouse", "Monitores", "RAM", "UPS", "Cables red", "Hub USB", "Rotuladoras", "Testers", "Crimpadoras", "Multímetros"],
+        "months": ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP"]
+      },
+      pt: {
+        "page.title": "Demo — Dashboard de BI de despesas e compras",
+        "header.title": '<i class="bi bi-bar-chart-fill" style="color: var(--accent)"></i> Dashboard de BI — Despesas e compras',
+        "header.note": "<strong>Demo ilustrativa com dados fictícios.</strong> Representação próxima ao projeto real (SAP HANA); não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "back.portfolio": "&larr; Voltar ao portfólio",
+        "kpi.total": "Despesa total",
+        "kpi.orders": "Pedidos",
+        "kpi.topProvider": "Principal fornecedor",
+        "kpi.monthlyAverage": "Média mensal",
+        "chart.byProvider": "Despesas por fornecedor",
+        "chart.byItem": "Despesas por item",
+        "chart.providerShare": "Participação dos fornecedores por item (%)",
+        "filters.title": "Filtros",
+        "filters.items": "Itens",
+        "filters.currency": "Moeda",
+        "filters.maxPrice": "Preço máx. por pedido",
+        "price.noLimit": "Sem limite",
+        "filters.providers": "Fornecedores",
+        "filters.months": "Meses de 2025",
+        "filters.reset": '<i class="bi bi-arrow-counterclockwise"></i> Redefinir filtros',
+        "chart.expense": "Despesas",
+        "items": ["Fones de ouvido", "Teclados", "Mouse", "Monitores", "RAM", "UPS", "Cabos de rede", "Hub USB", "Rotuladores", "Testadores", "Alicates de crimpagem", "Multímetros"],
+        "months": ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET"]
+      }
+    };
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (T[k]) el.innerHTML = T[k]; });
+
+    (() => {
+      const PROVIDERS = ["TecnoRed CR", "Suministros Delta", "GlobalParts", "NexoTI", "Distribuciones Rio"];
+      const ITEMS = ["Audífonos", "Teclados", "Mouse", "Monitores", "RAM", "UPS", "Cables red", "Hub USB", "Rotuladoras", "Testers", "Crimpadoras", "Multímetros"];
+      const ITEM_LABELS = T["items"];
+      const MONTHS = T["months"];
+      const COLORS = ["#d4a24c", "#3d8f7a", "#7a6ff0", "#4ca3d4", "#d46a4c"];
+      const USD_RATE = 520;
+
+      // Datos ficticios deterministas (pseudo-aleatorio con semilla)
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+
+      const rows = [];
+      PROVIDERS.forEach((prov, pi) => {
+        ITEMS.forEach((item, ii) => {
+          MONTHS.forEach((m, mi) => {
+            const orders = Math.floor(rand() * 4);
+            for (let k = 0; k < orders; k++) {
+              const base = 15000 + rand() * 260000;
+              const spike = item === "UPS" && rand() > 0.6 ? 900000 * rand() : 0;
+              rows.push({
+                provider: prov,
+                item,
+                month: mi,
+                amountCRC: Math.round(base + spike),
+              });
+            }
+          });
+        });
+      });
+
+      const maxAmount = Math.max(...rows.map(r => r.amountCRC));
+
+      const state = {
+        items: new Set(ITEMS),
+        providers: new Set(PROVIDERS),
+        months: new Set(MONTHS.map((_, i) => i)),
+        currency: "CRC",
+        pricePct: 100,
+      };
+
+      const fmt = (v) => {
+        const value = state.currency === "USD" ? v / USD_RATE : v;
+        const symbol = state.currency === "USD" ? "$" : "₡";
+        const locale = LANG === "es" ? "es-CR" : LANG === "pt" ? "pt-BR" : "en-US";
+        return symbol + value.toLocaleString(locale, { maximumFractionDigits: 0 });
+      };
+
+      const filtered = () => {
+        const cap = (state.pricePct / 100) * maxAmount;
+        return rows.filter(r =>
+          state.items.has(r.item) &&
+          state.providers.has(r.provider) &&
+          state.months.has(r.month) &&
+          r.amountCRC <= cap
+        );
+      };
+
+      const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#9aada3", font: { family: "Manrope" }, boxWidth: 12 } },
+        },
+      };
+
+      const axisColor = { ticks: { color: "#9aada3", font: { family: "Manrope", size: 10 } }, grid: { color: "rgba(232,240,235,0.07)" } };
+
+      const pieChart = new Chart(document.getElementById("pieChart"), {
+        type: "doughnut",
+        data: { labels: PROVIDERS, datasets: [{ data: [], backgroundColor: COLORS, borderColor: "#0c1210", borderWidth: 2 }] },
+        options: { ...baseOpts, cutout: "55%" },
+      });
+
+      const lineChart = new Chart(document.getElementById("lineChart"), {
+        type: "line",
+        data: { labels: [], datasets: [{ label: T["chart.expense"], data: [], borderColor: "#3d8f7a", backgroundColor: "rgba(61,143,122,0.25)", fill: true, tension: 0.35, pointRadius: 3 }] },
+        options: { ...baseOpts, scales: { x: axisColor, y: axisColor }, plugins: { legend: { display: false } } },
+      });
+
+      const stackChart = new Chart(document.getElementById("stackChart"), {
+        type: "bar",
+        data: { labels: [], datasets: [] },
+        options: {
+          ...baseOpts,
+          scales: {
+            x: { ...axisColor, stacked: true },
+            y: { ...axisColor, stacked: true, max: 100, ticks: { ...axisColor.ticks, callback: v => v + "%" } },
+          },
+        },
+      });
+
+      const render = () => {
+        const data = filtered();
+
+        const total = data.reduce((s, r) => s + r.amountCRC, 0);
+        const byProvider = Object.fromEntries(PROVIDERS.map(p => [p, 0]));
+        const byItem = {};
+        const monthsActive = state.months.size || 1;
+
+        data.forEach(r => {
+          byProvider[r.provider] += r.amountCRC;
+          byItem[r.item] = (byItem[r.item] || 0) + r.amountCRC;
+        });
+
+        const top = Object.entries(byProvider).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("kpiTotal").textContent = fmt(total);
+        const locale = LANG === "es" ? "es-CR" : LANG === "pt" ? "pt-BR" : "en-US";
+        document.getElementById("kpiOrders").textContent = data.length.toLocaleString(locale);
+        document.getElementById("kpiTop").textContent = total > 0 && top ? top[0] : "—";
+        document.getElementById("kpiAvg").textContent = fmt(total / monthsActive);
+
+        pieChart.data.datasets[0].data = PROVIDERS.map(p => byProvider[p]);
+        pieChart.update();
+
+        const activeItems = ITEMS.filter(i => state.items.has(i));
+        lineChart.data.labels = activeItems.map(i => ITEM_LABELS[ITEMS.indexOf(i)]);
+        lineChart.data.datasets[0].data = activeItems.map(i => byItem[i] || 0);
+        lineChart.update();
+
+        stackChart.data.labels = activeItems.map(i => ITEM_LABELS[ITEMS.indexOf(i)]);
+        stackChart.data.datasets = PROVIDERS.map((p, idx) => ({
+          label: p,
+          backgroundColor: COLORS[idx],
+          data: activeItems.map(i => {
+            const itemTotal = byItem[i] || 0;
+            if (!itemTotal) return 0;
+            const provItem = data.filter(r => r.item === i && r.provider === p).reduce((s, r) => s + r.amountCRC, 0);
+            return Math.round((provItem / itemTotal) * 100);
+          }),
+        }));
+        stackChart.update();
+      };
+
+      const makeChips = (containerId, values, labels, set, tealStyle) => {
+        const box = document.getElementById(containerId);
+        values.forEach((v, i) => {
+          const b = document.createElement("button");
+          b.className = "chip is-on" + (tealStyle ? " chip-teal" : "");
+          b.textContent = labels[i];
+          b.addEventListener("click", () => {
+            if (set.has(v)) { set.delete(v); b.classList.remove("is-on"); }
+            else { set.add(v); b.classList.add("is-on"); }
+            render();
+          });
+          box.appendChild(b);
+        });
+      };
+
+      makeChips("itemChips", ITEMS, ITEM_LABELS, state.items, false);
+      makeChips("providerChips", PROVIDERS, PROVIDERS, state.providers, true);
+
+      const monthBox = document.getElementById("monthBtns");
+      MONTHS.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.className = "month is-on";
+        b.textContent = m;
+        b.addEventListener("click", () => {
+          if (state.months.has(i)) { state.months.delete(i); b.classList.remove("is-on"); }
+          else { state.months.add(i); b.classList.add("is-on"); }
+          render();
+        });
+        monthBox.appendChild(b);
+      });
+
+      document.querySelectorAll("#currencyChips .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.currency = chip.dataset.cur;
+          document.querySelectorAll("#currencyChips .chip").forEach(c => c.classList.toggle("is-on", c === chip));
+          render();
+        });
+      });
+
+      const priceRange = document.getElementById("priceRange");
+      const priceLabel = document.getElementById("priceLabel");
+      priceRange.addEventListener("input", () => {
+        state.pricePct = Number(priceRange.value);
+        priceLabel.textContent = state.pricePct === 100 ? T["price.noLimit"] : fmt((state.pricePct / 100) * maxAmount);
+        render();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state.items = new Set(ITEMS);
+        state.providers = new Set(PROVIDERS);
+        state.months = new Set(MONTHS.map((_, i) => i));
+        state.currency = "CRC";
+        state.pricePct = 100;
+        priceRange.value = 100;
+        priceLabel.textContent = T["price.noLimit"];
+        document.querySelectorAll("#itemChips .chip, #providerChips .chip, .month").forEach(el => el.classList.add("is-on"));
+        document.querySelectorAll("#currencyChips .chip").forEach(c => c.classList.toggle("is-on", c.dataset.cur === "CRC"));
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — Flujo de salida de bodega</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --panel-2: #17211d;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --accent-soft: rgba(212, 162, 76, 0.14);
+      --teal: #4aa58d;
+      --teal-soft: rgba(74, 165, 141, 0.14);
+      --danger: #d36e65;
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 5%, rgba(74, 165, 141, 0.12), transparent 28rem),
+        var(--bg);
+      font-family: var(--font-body);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 18, 16, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+    }
+
+    .safe-note {
+      margin: 0.1rem 0 0;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .safe-note strong { color: var(--teal); }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .app {
+      width: min(1440px, calc(100% - 2rem));
+      margin: 1.25rem auto 2rem;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .role-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--muted);
+      background: var(--panel);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .role-tab.is-active {
+      color: var(--ink);
+      border-color: rgba(212, 162, 76, 0.5);
+      background: var(--accent-soft);
+    }
+
+    .role-number {
+      display: grid;
+      place-items: center;
+      width: 1.65rem;
+      height: 1.65rem;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: rgba(232, 240, 235, 0.08);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .role-tab.is-done .role-number {
+      color: #092119;
+      background: var(--teal);
+    }
+
+    .role-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 980px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(400px, 0.9fr);
+        align-items: start;
+      }
+    }
+
+    .panel {
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1rem;
+    }
+
+    .panel-sub {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.35);
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status.approved, .status.dispatched {
+      color: #74d1b7;
+      background: var(--teal-soft);
+      border-color: rgba(74, 165, 141, 0.4);
+    }
+
+    .status.rejected {
+      color: #ef9a92;
+      background: rgba(211, 110, 101, 0.12);
+      border-color: rgba(211, 110, 101, 0.35);
+    }
+
+    .view[hidden] { display: none; }
+
+    .field-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 620px) {
+      .field-grid.two { grid-template-columns: repeat(2, 1fr); }
+      .field-grid.item-row { grid-template-columns: 1.8fr 0.7fr auto; align-items: end; }
+    }
+
+    label {
+      display: grid;
+      gap: 0.32rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.62rem 0.7rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      text-transform: none;
+      letter-spacing: normal;
+      font-size: 0.82rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(212, 162, 76, 0.55);
+    }
+
+    textarea { min-height: 4.3rem; resize: vertical; }
+
+    .form-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .form-section h3 {
+      margin: 0 0 0.65rem;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-primary { color: #211706; background: var(--accent); }
+    .btn-teal { color: #092119; background: var(--teal); }
+    .btn-ghost { color: var(--muted); background: transparent; border-color: var(--line); }
+    .btn-danger { color: #ef9a92; background: transparent; border-color: rgba(211, 110, 101, 0.35); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    .items-list {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.7rem;
+    }
+
+    .item-line {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.7rem;
+      align-items: center;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(12, 18, 16, 0.5);
+      font-size: 0.78rem;
+    }
+
+    .item-code { color: var(--muted); font-size: 0.68rem; }
+
+    .remove-item {
+      padding: 0;
+      border: 0;
+      color: var(--muted);
+      background: none;
+      cursor: pointer;
+    }
+
+    .empty {
+      padding: 1.25rem;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .approval-card {
+      padding: 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+    }
+
+    .approval-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin: 0.8rem 0;
+    }
+
+    .meta-block small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+    }
+
+    .meta-block strong { font-size: 0.8rem; }
+
+    .paper-wrap {
+      position: sticky;
+      top: 1rem;
+    }
+
+    .paper {
+      min-height: 600px;
+      padding: clamp(1rem, 3vw, 1.8rem);
+      color: #183a32;
+      background: #f3f4ef;
+      border-radius: 6px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+      font-family: Arial, sans-serif;
+    }
+
+    .paper-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 2px solid #3b7566;
+    }
+
+    .paper-mark {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: #337363;
+    }
+
+    .paper-mark i { font-size: 1.5rem; }
+
+    .paper-title {
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    .paper-number { color: #a44c42; }
+
+    .paper-fields {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.72rem;
+    }
+
+    .paper-field {
+      min-height: 2rem;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid #7f9b93;
+    }
+
+    .paper-field small {
+      display: block;
+      color: #59766e;
+      font-size: 0.57rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .paper table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.68rem;
+    }
+
+    .paper th, .paper td {
+      height: 2rem;
+      padding: 0.35rem;
+      border: 1px solid #59766e;
+      text-align: left;
+    }
+
+    .paper th {
+      color: #365d53;
+      background: rgba(51, 115, 99, 0.08);
+      font-size: 0.58rem;
+      text-transform: uppercase;
+    }
+
+    .paper th:first-child, .paper td:first-child { width: 14%; text-align: center; }
+    .paper th:last-child, .paper td:last-child { width: 22%; }
+
+    .paper-notes {
+      min-height: 3.5rem;
+      margin-top: 0.75rem;
+      padding: 0.45rem;
+      border: 1px solid #59766e;
+      border-radius: 4px;
+      font-size: 0.68rem;
+    }
+
+    .paper-notes small {
+      display: block;
+      color: #59766e;
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .signatures {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 0.75rem;
+      border: 1px solid #59766e;
+    }
+
+    .signature {
+      min-height: 4rem;
+      padding: 0.4rem;
+      border-right: 1px solid #59766e;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .signature:last-child { border: 0; }
+
+    .stamp {
+      display: block;
+      width: max-content;
+      margin: 0.65rem auto 0;
+      padding: 0.22rem 0.45rem;
+      border: 2px solid currentColor;
+      border-radius: 4px;
+      color: #3f8a76;
+      font-size: 0.62rem;
+      transform: rotate(-4deg);
+    }
+
+    .stamp.pending { color: #a47d34; }
+
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 20;
+      max-width: 22rem;
+      padding: 0.75rem 0.9rem;
+      color: var(--ink);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 680px) {
+      .role-name { display: none; }
+      .role-tab { justify-content: center; }
+      .paper { min-height: 520px; }
+      .paper-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><i class="bi bi-box-seam"></i></span>
+      <div>
+        <h1 data-i18n="header.title">Salida de equipos y materiales</h1>
+        <p class="safe-note" data-i18n="header.safeNote"><strong>Demo ilustrativa con datos ficticios.</strong> Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.</p>
+      </div>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" data-i18n="header.back" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);">&larr; Volver al portafolio</a>
+  </header>
+
+  <main class="app">
+    <nav class="workflow" aria-label="Etapas de la solicitud">
+      <button class="role-tab is-active" data-view="requester">
+        <span class="role-number">1</span>
+        <span class="role-name" data-i18n="tabs.requester">Colaborador · Solicita</span>
+      </button>
+      <button class="role-tab" data-view="supervisor">
+        <span class="role-number">2</span>
+        <span class="role-name" data-i18n="tabs.supervisor">Jefatura · Aprueba</span>
+      </button>
+      <button class="role-tab" data-view="warehouse">
+        <span class="role-number">3</span>
+        <span class="role-name" data-i18n="tabs.warehouse">Bodega · Despacha</span>
+      </button>
+    </nav>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="view" data-panel="requester">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="requester.title">Nueva solicitud de salida</h2>
+              <p class="panel-sub" data-i18n="requester.sub">Complete la boleta y envíela a aprobación.</p>
+            </div>
+            <span class="status" id="requestStatus"><i class="bi bi-pencil"></i> <span data-i18n="status.draft">Borrador</span></span>
+          </div>
+
+          <div class="field-grid two">
+            <label><span data-i18n="field.requester">Solicitante</span>
+              <input id="employee" value="Andrea Molina" maxlength="50" />
+            </label>
+            <label><span data-i18n="field.department">Departamento</span>
+              <select id="department">
+                <option data-i18n="dept.maintenance">Mantenimiento</option>
+                <option selected data-i18n="dept.operations">Operaciones</option>
+                <option data-i18n="dept.administration">Administración</option>
+                <option data-i18n="dept.quality">Calidad</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-section">
+            <h3 data-i18n="requester.itemsTitle">Equipos o materiales</h3>
+            <div class="field-grid item-row">
+              <label><span data-i18n="field.item">Artículo</span>
+                <select id="itemSelect">
+                  <option value="Taladro inalámbrico|EQ-1042" data-i18n="item.drill">Taladro inalámbrico</option>
+                  <option value="Multímetro digital|EQ-2088" data-i18n="item.multimeter">Multímetro digital</option>
+                  <option value="Casco de seguridad|MAT-0315" data-i18n="item.helmet">Casco de seguridad</option>
+                  <option value="Cable industrial 10 m|MAT-0460" data-i18n="item.cable">Cable industrial 10 m</option>
+                  <option value="Juego de llaves|EQ-1170" data-i18n="item.wrenchSet">Juego de llaves</option>
+                </select>
+              </label>
+              <label><span data-i18n="field.quantity">Cantidad</span>
+                <input id="quantity" type="number" min="1" max="20" value="1" />
+              </label>
+              <button class="btn btn-ghost" id="addItem" type="button"><i class="bi bi-plus-lg"></i> <span data-i18n="btn.add">Agregar</span></button>
+            </div>
+            <div class="items-list" id="itemsList"></div>
+          </div>
+
+          <div class="form-section">
+            <label><span data-i18n="field.notes">Motivo / observaciones</span>
+              <textarea id="notes" data-i18n="notes.default">Mantenimiento preventivo del área de empaque.</textarea>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="submitRequest" type="button">
+              <i class="bi bi-send"></i> <span data-i18n="btn.submit">Enviar a aprobación</span>
+            </button>
+            <button class="btn btn-ghost" id="resetDemo" type="button">
+              <i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="btn.reset">Reiniciar demo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="view" data-panel="supervisor" hidden>
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="supervisor.title">Bandeja de aprobación</h2>
+              <p class="panel-sub" data-i18n="supervisor.sub">La jefatura revisa la solicitud antes de enviarla a bodega.</p>
+            </div>
+            <span class="status" id="approvalStatus"><i class="bi bi-clock"></i> <span data-i18n="status.noPending">Sin pendientes</span></span>
+          </div>
+          <div id="supervisorContent"></div>
+        </div>
+
+        <div class="view" data-panel="warehouse" hidden>
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="warehouse.title">Pendientes de salida</h2>
+              <p class="panel-sub" data-i18n="warehouse.sub">Bodega prepara los artículos autorizados y registra el despacho.</p>
+            </div>
+            <span class="status" id="warehouseStatus"><i class="bi bi-inbox"></i> <span data-i18n="status.noPending">Sin pendientes</span></span>
+          </div>
+          <div id="warehouseContent"></div>
+        </div>
+      </section>
+
+      <aside class="paper-wrap">
+        <div class="paper" aria-label="Vista previa interactiva de la boleta">
+          <div class="paper-head">
+            <div class="paper-mark"><i class="bi bi-box-seam"></i> <span data-i18n="paper.mark">Operaciones</span></div>
+            <div class="paper-title"><span data-i18n="paper.title">Salida de bodega</span><br /><span class="paper-number" id="paperNumber">Nº —</span></div>
+          </div>
+          <div class="paper-fields">
+            <div class="paper-field"><small data-i18n="paper.date">Fecha</small><span id="paperDate"></span></div>
+            <div class="paper-field"><small data-i18n="paper.department">Departamento</small><span id="paperDepartment"></span></div>
+            <div class="paper-field"><small data-i18n="paper.pickedUpBy">Persona que retira</small><span id="paperEmployee"></span></div>
+            <div class="paper-field"><small data-i18n="paper.status">Estado</small><span id="paperStatus" data-i18n="status.draft">Borrador</span></div>
+          </div>
+          <table>
+            <thead>
+              <tr><th data-i18n="paper.qty">Cant.</th><th data-i18n="paper.description">Descripción</th><th data-i18n="paper.code">Código</th></tr>
+            </thead>
+            <tbody id="paperItems"></tbody>
+          </table>
+          <div class="paper-notes">
+            <small data-i18n="paper.notes">Observaciones</small>
+            <span id="paperNotes"></span>
+          </div>
+          <div class="signatures">
+            <div class="signature"><span data-i18n="paper.approvedBy">Aprobado por</span><div id="approvalStamp"></div></div>
+            <div class="signature"><span data-i18n="paper.dispatchedBy">Despachado por</span><div id="dispatchStamp"></div></div>
+            <div class="signature"><span data-i18n="paper.receivedBy">Recibido por</span><div id="receivedStamp"></div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) window.location.reload();
+    });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — Warehouse release workflow",
+        "header.title": "Equipment and materials release",
+        "header.safeNote": "<strong>Illustrative demo with fictitious data.</strong> Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.",
+        "header.back": "&larr; Back to portfolio",
+        "tabs.requester": "Employee · Requests",
+        "tabs.supervisor": "Supervisor · Approves",
+        "tabs.warehouse": "Warehouse · Dispatches",
+        "requester.title": "New release request",
+        "requester.sub": "Fill out the ticket and submit it for approval.",
+        "requester.itemsTitle": "Equipment or materials",
+        "field.requester": "Requester",
+        "field.department": "Department",
+        "field.item": "Item",
+        "field.quantity": "Quantity",
+        "field.notes": "Reason / remarks",
+        "dept.maintenance": "Maintenance",
+        "dept.operations": "Operations",
+        "dept.administration": "Administration",
+        "dept.quality": "Quality",
+        "item.drill": "Cordless drill",
+        "item.multimeter": "Digital multimeter",
+        "item.helmet": "Safety helmet",
+        "item.cable": "Industrial cable 10 m",
+        "item.wrenchSet": "Wrench set",
+        "notes.default": "Preventive maintenance of the packaging area.",
+        "btn.add": "Add",
+        "btn.submit": "Submit for approval",
+        "btn.reset": "Reset demo",
+        "btn.approve": "Approve with one click",
+        "btn.reject": "Reject",
+        "btn.dispatch": "Confirm dispatch",
+        "supervisor.title": "Approval inbox",
+        "supervisor.sub": "The supervisor reviews the request before sending it to the warehouse.",
+        "supervisor.notSent": "The request has not been submitted yet.",
+        "supervisor.items": "Items",
+        "supervisor.units": "Units",
+        "supervisor.comment": "Supervisor's comment",
+        "supervisor.commentPh": "Optional comment",
+        "warehouse.title": "Pending releases",
+        "warehouse.sub": "The warehouse prepares the authorized items and records the dispatch.",
+        "warehouse.empty": "There are no approved tickets pending release.",
+        "warehouse.approvedByLabel": "Approved by",
+        "ticket.label": "Ticket",
+        "paper.mark": "Operations",
+        "paper.title": "Warehouse release",
+        "paper.no": "No.",
+        "paper.date": "Date",
+        "paper.department": "Department",
+        "paper.pickedUpBy": "Picked up by",
+        "paper.status": "Status",
+        "paper.qty": "Qty",
+        "paper.description": "Description",
+        "paper.code": "Code",
+        "paper.notes": "Remarks",
+        "paper.approvedBy": "Approved by",
+        "paper.dispatchedBy": "Dispatched by",
+        "paper.receivedBy": "Received by",
+        "status.draft": "Draft",
+        "status.pending": "Pending approval",
+        "status.approved": "Approved · pending at warehouse",
+        "status.rejected": "Rejected",
+        "status.dispatched": "Dispatched",
+        "status.noPending": "No pending items",
+        "items.empty": "Add at least one item.",
+        "items.remove": "Remove",
+        "units.suffix": "pcs",
+        "stamp.approved": "APPROVED",
+        "stamp.pending": "PENDING",
+        "stamp.dispatched": "DISPATCHED",
+        "stamp.received": "RECEIVED",
+        "toast.submitted": "Request submitted. The supervisor received a pending approval.",
+        "toast.validation": "Fill in the requester and add at least one item.",
+        "toast.approved": "Request approved. It now appears as pending for the warehouse.",
+        "toast.rejected": "Request rejected and returned to the employee.",
+        "toast.dispatched": "Release confirmed. The ticket is now closed and traceable.",
+        "toast.reset": "Demo reset.",
+        "date.locale": "en-US"
+      },
+      es: {
+        "page.title": "Demo — Flujo de salida de bodega",
+        "header.title": "Salida de equipos y materiales",
+        "header.safeNote": "<strong>Demo ilustrativa con datos ficticios.</strong> Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "header.back": "&larr; Volver al portafolio",
+        "tabs.requester": "Colaborador · Solicita",
+        "tabs.supervisor": "Jefatura · Aprueba",
+        "tabs.warehouse": "Bodega · Despacha",
+        "requester.title": "Nueva solicitud de salida",
+        "requester.sub": "Complete la boleta y envíela a aprobación.",
+        "requester.itemsTitle": "Equipos o materiales",
+        "field.requester": "Solicitante",
+        "field.department": "Departamento",
+        "field.item": "Artículo",
+        "field.quantity": "Cantidad",
+        "field.notes": "Motivo / observaciones",
+        "dept.maintenance": "Mantenimiento",
+        "dept.operations": "Operaciones",
+        "dept.administration": "Administración",
+        "dept.quality": "Calidad",
+        "item.drill": "Taladro inalámbrico",
+        "item.multimeter": "Multímetro digital",
+        "item.helmet": "Casco de seguridad",
+        "item.cable": "Cable industrial 10 m",
+        "item.wrenchSet": "Juego de llaves",
+        "notes.default": "Mantenimiento preventivo del área de empaque.",
+        "btn.add": "Agregar",
+        "btn.submit": "Enviar a aprobación",
+        "btn.reset": "Reiniciar demo",
+        "btn.approve": "Aprobar con un clic",
+        "btn.reject": "Rechazar",
+        "btn.dispatch": "Confirmar despacho",
+        "supervisor.title": "Bandeja de aprobación",
+        "supervisor.sub": "La jefatura revisa la solicitud antes de enviarla a bodega.",
+        "supervisor.notSent": "La solicitud aún no ha sido enviada.",
+        "supervisor.items": "Artículos",
+        "supervisor.units": "Unidades",
+        "supervisor.comment": "Comentario de jefatura",
+        "supervisor.commentPh": "Comentario opcional",
+        "warehouse.title": "Pendientes de salida",
+        "warehouse.sub": "Bodega prepara los artículos autorizados y registra el despacho.",
+        "warehouse.empty": "No hay boletas aprobadas pendientes de salida.",
+        "warehouse.approvedByLabel": "Aprobada por",
+        "ticket.label": "Boleta",
+        "paper.mark": "Operaciones",
+        "paper.title": "Salida de bodega",
+        "paper.no": "Nº",
+        "paper.date": "Fecha",
+        "paper.department": "Departamento",
+        "paper.pickedUpBy": "Persona que retira",
+        "paper.status": "Estado",
+        "paper.qty": "Cant.",
+        "paper.description": "Descripción",
+        "paper.code": "Código",
+        "paper.notes": "Observaciones",
+        "paper.approvedBy": "Aprobado por",
+        "paper.dispatchedBy": "Despachado por",
+        "paper.receivedBy": "Recibido por",
+        "status.draft": "Borrador",
+        "status.pending": "Pendiente de aprobación",
+        "status.approved": "Aprobada · pendiente en bodega",
+        "status.rejected": "Rechazada",
+        "status.dispatched": "Despachada",
+        "status.noPending": "Sin pendientes",
+        "items.empty": "Agregue al menos un artículo.",
+        "items.remove": "Eliminar",
+        "units.suffix": "u.",
+        "stamp.approved": "APROBADO",
+        "stamp.pending": "PENDIENTE",
+        "stamp.dispatched": "DESPACHADO",
+        "stamp.received": "RECIBIDO",
+        "toast.submitted": "Solicitud enviada. La jefatura recibió una aprobación pendiente.",
+        "toast.validation": "Complete el solicitante y agregue al menos un artículo.",
+        "toast.approved": "Solicitud aprobada. Ya aparece como pendiente para bodega.",
+        "toast.rejected": "Solicitud rechazada y devuelta al colaborador.",
+        "toast.dispatched": "Salida confirmada. La boleta quedó cerrada y trazable.",
+        "toast.reset": "Demo reiniciada.",
+        "date.locale": "es-CR"
+      },
+      pt: {
+        "page.title": "Demo — Fluxo de saída de almoxarifado",
+        "header.title": "Saída de equipamentos e materiais",
+        "header.safeNote": "<strong>Demo ilustrativa com dados fictícios.</strong> Representação próxima ao projeto real; não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "header.back": "&larr; Voltar ao portfólio",
+        "tabs.requester": "Colaborador · Solicita",
+        "tabs.supervisor": "Chefia · Aprova",
+        "tabs.warehouse": "Almoxarifado · Despacha",
+        "requester.title": "Nova solicitação de saída",
+        "requester.sub": "Preencha a guia e envie para aprovação.",
+        "requester.itemsTitle": "Equipamentos ou materiais",
+        "field.requester": "Solicitante",
+        "field.department": "Departamento",
+        "field.item": "Item",
+        "field.quantity": "Quantidade",
+        "field.notes": "Motivo / observações",
+        "dept.maintenance": "Manutenção",
+        "dept.operations": "Operações",
+        "dept.administration": "Administração",
+        "dept.quality": "Qualidade",
+        "item.drill": "Furadeira sem fio",
+        "item.multimeter": "Multímetro digital",
+        "item.helmet": "Capacete de segurança",
+        "item.cable": "Cabo industrial 10 m",
+        "item.wrenchSet": "Jogo de chaves",
+        "notes.default": "Manutenção preventiva da área de embalagem.",
+        "btn.add": "Adicionar",
+        "btn.submit": "Enviar para aprovação",
+        "btn.reset": "Reiniciar demo",
+        "btn.approve": "Aprovar com um clique",
+        "btn.reject": "Rejeitar",
+        "btn.dispatch": "Confirmar despacho",
+        "supervisor.title": "Caixa de aprovação",
+        "supervisor.sub": "A chefia revisa a solicitação antes de enviá-la ao almoxarifado.",
+        "supervisor.notSent": "A solicitação ainda não foi enviada.",
+        "supervisor.items": "Itens",
+        "supervisor.units": "Unidades",
+        "supervisor.comment": "Comentário da chefia",
+        "supervisor.commentPh": "Comentário opcional",
+        "warehouse.title": "Saídas pendentes",
+        "warehouse.sub": "O almoxarifado prepara os itens autorizados e registra o despacho.",
+        "warehouse.empty": "Não há guias aprovadas pendentes de saída.",
+        "warehouse.approvedByLabel": "Aprovada por",
+        "ticket.label": "Guia",
+        "paper.mark": "Operações",
+        "paper.title": "Saída de almoxarifado",
+        "paper.no": "Nº",
+        "paper.date": "Data",
+        "paper.department": "Departamento",
+        "paper.pickedUpBy": "Pessoa que retira",
+        "paper.status": "Status",
+        "paper.qty": "Qtd.",
+        "paper.description": "Descrição",
+        "paper.code": "Código",
+        "paper.notes": "Observações",
+        "paper.approvedBy": "Aprovado por",
+        "paper.dispatchedBy": "Despachado por",
+        "paper.receivedBy": "Recebido por",
+        "status.draft": "Rascunho",
+        "status.pending": "Pendente de aprovação",
+        "status.approved": "Aprovada · pendente no almoxarifado",
+        "status.rejected": "Rejeitada",
+        "status.dispatched": "Despachada",
+        "status.noPending": "Sem pendências",
+        "items.empty": "Adicione pelo menos um item.",
+        "items.remove": "Remover",
+        "units.suffix": "un.",
+        "stamp.approved": "APROVADO",
+        "stamp.pending": "PENDENTE",
+        "stamp.dispatched": "DESPACHADO",
+        "stamp.received": "RECEBIDO",
+        "toast.submitted": "Solicitação enviada. A chefia recebeu uma aprovação pendente.",
+        "toast.validation": "Preencha o solicitante e adicione pelo menos um item.",
+        "toast.approved": "Solicitação aprovada. Já aparece como pendente para o almoxarifado.",
+        "toast.rejected": "Solicitação rejeitada e devolvida ao colaborador.",
+        "toast.dispatched": "Saída confirmada. A guia foi fechada e é rastreável.",
+        "toast.reset": "Demo reiniciada.",
+        "date.locale": "pt-BR"
+      }
+    };
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (T[k]) el.innerHTML = T[k]; });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { const k = el.getAttribute("data-i18n-ph"); if (T[k]) el.placeholder = T[k]; });
+    // Keep the stored item name aligned with the translated option label
+    document.querySelectorAll("#itemSelect option").forEach(opt => { opt.value = opt.textContent + "|" + opt.value.split("|")[1]; });
+
+    (() => {
+      const initialItems = [
+        { name: T["item.drill"], code: "EQ-1042", qty: 1 },
+        { name: T["item.helmet"], code: "MAT-0315", qty: 2 },
+      ];
+
+      const state = {
+        status: "draft",
+        number: null,
+        items: structuredClone(initialItems),
+        approvedBy: "",
+        dispatchedBy: "",
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => document.querySelectorAll(selector);
+      const labels = {
+        draft: T["status.draft"],
+        pending: T["status.pending"],
+        approved: T["status.approved"],
+        rejected: T["status.rejected"],
+        dispatched: T["status.dispatched"],
+      };
+
+      const showToast = (message) => {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => { toast.hidden = true; }, 3000);
+      };
+
+      const setView = (name) => {
+        $$(".view").forEach((panel) => { panel.hidden = panel.dataset.panel !== name; });
+        $$(".role-tab").forEach((tab) => tab.classList.toggle("is-active", tab.dataset.view === name));
+      };
+
+      const statusBadge = (status) => {
+        const icon = status === "dispatched" ? "check2-all" : status === "approved" ? "check2" : status === "rejected" ? "x-lg" : "clock";
+        return `<span class="status ${status}"><i class="bi bi-${icon}"></i> ${labels[status]}</span>`;
+      };
+
+      const renderItems = () => {
+        $("#itemsList").innerHTML = state.items.length
+          ? state.items.map((item, index) => `
+            <div class="item-line">
+              <span>${item.name}<br><span class="item-code">${item.code}</span></span>
+              <strong>${item.qty} ${T["units.suffix"]}</strong>
+              <button class="remove-item" type="button" data-remove="${index}" aria-label="${T["items.remove"]} ${item.name}"><i class="bi bi-x-lg"></i></button>
+            </div>`).join("")
+          : `<div class="empty">${T["items.empty"]}</div>`;
+
+        $$("[data-remove]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (state.status !== "draft") return;
+            state.items.splice(Number(button.dataset.remove), 1);
+            render();
+          });
+        });
+      };
+
+      const renderPaper = () => {
+        $("#paperNumber").textContent = `${T["paper.no"]} ${state.number || "—"}`;
+        $("#paperDate").textContent = new Intl.DateTimeFormat(T["date.locale"], { dateStyle: "medium" }).format(new Date());
+        $("#paperDepartment").textContent = $("#department").value;
+        $("#paperEmployee").textContent = $("#employee").value || "—";
+        $("#paperStatus").textContent = labels[state.status];
+        $("#paperNotes").textContent = $("#notes").value || "—";
+
+        const rows = state.items.map((item) =>
+          `<tr><td>${item.qty}</td><td>${item.name}</td><td>${item.code}</td></tr>`
+        );
+        while (rows.length < 6) rows.push("<tr><td></td><td></td><td></td></tr>");
+        $("#paperItems").innerHTML = rows.join("");
+
+        $("#approvalStamp").innerHTML = state.approvedBy
+          ? `<span class="stamp">${T["stamp.approved"]}<br>${state.approvedBy}</span>`
+          : state.status === "pending" ? `<span class="stamp pending">${T["stamp.pending"]}</span>` : "";
+        $("#dispatchStamp").innerHTML = state.dispatchedBy
+          ? `<span class="stamp">${T["stamp.dispatched"]}<br>${state.dispatchedBy}</span>` : "";
+        $("#receivedStamp").innerHTML = state.status === "dispatched"
+          ? `<span class="stamp">${T["stamp.received"]}<br>${$("#employee").value}</span>` : "";
+      };
+
+      const renderSupervisor = () => {
+        const container = $("#supervisorContent");
+        if (state.status === "draft") {
+          container.innerHTML = `<div class="empty"><i class="bi bi-inbox"></i><br>${T["supervisor.notSent"]}</div>`;
+          $("#approvalStatus").outerHTML = `<span class="status" id="approvalStatus"><i class="bi bi-clock"></i> ${T["status.noPending"]}</span>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <article class="approval-card">
+            <div class="panel-head">
+              <div><h2>${T["ticket.label"]} ${state.number}</h2><p class="panel-sub">${$("#employee").value} · ${$("#department").value}</p></div>
+              ${statusBadge(state.status)}
+            </div>
+            <div class="approval-meta">
+              <div class="meta-block"><small>${T["supervisor.items"]}</small><strong>${state.items.length}</strong></div>
+              <div class="meta-block"><small>${T["supervisor.units"]}</small><strong>${state.items.reduce((sum, item) => sum + item.qty, 0)}</strong></div>
+            </div>
+            <label>${T["supervisor.comment"]}
+              <textarea id="approvalComment" placeholder="${T["supervisor.commentPh"]}"></textarea>
+            </label>
+            <div class="actions">
+              <button class="btn btn-teal" id="approveBtn" ${state.status !== "pending" ? "disabled" : ""}><i class="bi bi-check-lg"></i> ${T["btn.approve"]}</button>
+              <button class="btn btn-danger" id="rejectBtn" ${state.status !== "pending" ? "disabled" : ""}><i class="bi bi-x-lg"></i> ${T["btn.reject"]}</button>
+            </div>
+          </article>`;
+
+        $("#approvalStatus").outerHTML = statusBadge(state.status).replace("<span", '<span id="approvalStatus"');
+        $("#approveBtn")?.addEventListener("click", () => {
+          state.status = "approved";
+          state.approvedBy = "Carlos Vega";
+          showToast(T["toast.approved"]);
+          render();
+          setView("warehouse");
+        });
+        $("#rejectBtn")?.addEventListener("click", () => {
+          state.status = "rejected";
+          showToast(T["toast.rejected"]);
+          render();
+        });
+      };
+
+      const renderWarehouse = () => {
+        const container = $("#warehouseContent");
+        if (!["approved", "dispatched"].includes(state.status)) {
+          container.innerHTML = `<div class="empty"><i class="bi bi-box-seam"></i><br>${T["warehouse.empty"]}</div>`;
+          $("#warehouseStatus").outerHTML = `<span class="status" id="warehouseStatus"><i class="bi bi-inbox"></i> ${T["status.noPending"]}</span>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <article class="approval-card">
+            <div class="panel-head">
+              <div><h2>${T["ticket.label"]} ${state.number}</h2><p class="panel-sub">${T["warehouse.approvedByLabel"]} ${state.approvedBy}</p></div>
+              ${statusBadge(state.status)}
+            </div>
+            <div class="items-list">
+              ${state.items.map((item) => `<div class="item-line"><span>${item.name}<br><span class="item-code">${item.code}</span></span><strong>${item.qty} ${T["units.suffix"]}</strong><i class="bi bi-check-circle" style="color: var(--teal)"></i></div>`).join("")}
+            </div>
+            <div class="form-section">
+              <label>${T["paper.dispatchedBy"]}
+                <select id="dispatcher"><option>María López</option><option>José Ramírez</option></select>
+              </label>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="dispatchBtn" ${state.status === "dispatched" ? "disabled" : ""}><i class="bi bi-box-arrow-right"></i> ${T["btn.dispatch"]}</button>
+            </div>
+          </article>`;
+
+        $("#warehouseStatus").outerHTML = statusBadge(state.status).replace("<span", '<span id="warehouseStatus"');
+        $("#dispatchBtn")?.addEventListener("click", () => {
+          state.status = "dispatched";
+          state.dispatchedBy = $("#dispatcher").value;
+          showToast(T["toast.dispatched"]);
+          render();
+        });
+      };
+
+      const renderProgress = () => {
+        const order = ["requester", "supervisor", "warehouse"];
+        const completed = state.status === "dispatched" ? 3 : state.status === "approved" ? 2 : state.status === "pending" ? 1 : 0;
+        $$(".role-tab").forEach((tab) => tab.classList.toggle("is-done", order.indexOf(tab.dataset.view) < completed));
+      };
+
+      const render = () => {
+        const locked = state.status !== "draft";
+        ["employee", "department", "itemSelect", "quantity", "notes", "addItem"].forEach((id) => { $(`#${id}`).disabled = locked; });
+        $("#submitRequest").disabled = locked || state.items.length === 0;
+        $("#requestStatus").className = `status ${state.status}`;
+        $("#requestStatus").innerHTML = `<i class="bi bi-${state.status === "draft" ? "pencil" : "clock"}"></i> ${labels[state.status]}`;
+        renderItems();
+        renderPaper();
+        renderSupervisor();
+        renderWarehouse();
+        renderProgress();
+      };
+
+      $$(".role-tab").forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
+      ["employee", "department", "notes"].forEach((id) => $(`#${id}`).addEventListener("input", renderPaper));
+
+      $("#addItem").addEventListener("click", () => {
+        const [name, code] = $("#itemSelect").value.split("|");
+        const qty = Math.max(1, Number($("#quantity").value) || 1);
+        const existing = state.items.find((item) => item.code === code);
+        if (existing) existing.qty += qty;
+        else state.items.push({ name, code, qty });
+        render();
+      });
+
+      $("#submitRequest").addEventListener("click", () => {
+        if (!$("#employee").value.trim() || !state.items.length) {
+          showToast(T["toast.validation"]);
+          return;
+        }
+        state.status = "pending";
+        state.number = "BS-2026-0142";
+        showToast(T["toast.submitted"]);
+        render();
+        setView("supervisor");
+      });
+
+      $("#resetDemo").addEventListener("click", () => {
+        state.status = "draft";
+        state.number = null;
+        state.items = structuredClone(initialItems);
+        state.approvedBy = "";
+        state.dispatchedBy = "";
+        $("#employee").value = "Andrea Molina";
+        $("#department").value = T["dept.operations"];
+        $("#notes").value = T["notes.default"];
+        render();
+        setView("requester");
+        showToast(T["toast.reset"]);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

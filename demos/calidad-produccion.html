@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Demo — Calidad en línea de producción (Android / Java)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1210;
+      --panel: #121a17;
+      --panel-2: #17211d;
+      --ink: #e8f0eb;
+      --muted: #9aada3;
+      --line: rgba(232, 240, 235, 0.12);
+      --accent: #d4a24c;
+      --accent-soft: rgba(212, 162, 76, 0.14);
+      --teal: #4aa58d;
+      --teal-soft: rgba(74, 165, 141, 0.14);
+      --danger: #d36e65;
+      --danger-soft: rgba(211, 110, 101, 0.14);
+      --green: #5cb87a;
+      --yellow: #d9b64a;
+      --red: #d36e65;
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 5%, rgba(74, 165, 141, 0.12), transparent 28rem),
+        var(--bg);
+      font-family: var(--font-body);
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 18, 16, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.3);
+    }
+
+    h1 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+
+    .safe-note { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.74rem; }
+    .safe-note strong { color: var(--teal); }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .back-link:hover { color: var(--accent); border-color: rgba(212, 162, 76, 0.5); }
+
+    .app {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 1.5rem auto 2.5rem;
+      display: grid;
+      gap: 1.5rem;
+      justify-items: center;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .app { grid-template-columns: auto 1fr; }
+    }
+
+    /* ---------- Phone frame ---------- */
+    .phone {
+      position: relative;
+      width: 21rem;
+      max-width: calc(100vw - 3rem);
+      border-radius: 2.6rem;
+      padding: 0.55rem;
+      background: linear-gradient(160deg, #2a332f, #101512);
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(232, 240, 235, 0.08);
+    }
+
+    .phone::before,
+    .phone::after {
+      content: "";
+      position: absolute;
+      right: -0.28rem;
+      width: 0.28rem;
+      border-radius: 0 4px 4px 0;
+      background: #222a26;
+    }
+    .phone::before { top: 7rem; height: 3.4rem; }
+    .phone::after { top: 11rem; height: 1.9rem; }
+
+    .screen {
+      position: relative;
+      overflow: hidden;
+      border-radius: 2.1rem;
+      background: #0e1513;
+      min-height: 40rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1.15rem 0.3rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .statusbar .cam {
+      position: absolute;
+      top: 0.62rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0.62rem;
+      height: 0.62rem;
+      border-radius: 50%;
+      background: #05080a;
+      box-shadow: inset 0 0 0 2px rgba(232, 240, 235, 0.09);
+    }
+
+    .statusbar .icons { display: flex; gap: 0.35rem; }
+
+    .appbar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 1rem;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .appbar i { color: var(--accent); font-size: 1.05rem; }
+
+    .appbar h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      flex: 1;
+    }
+
+    .appbar .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .app-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 0.8rem 0.8rem 0.9rem;
+      overflow-y: auto;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding: 0 0.2rem;
+    }
+
+    .sect-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 0.2rem;
+    }
+
+    /* team setup */
+    .avail {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+    }
+
+    .avail-btn {
+      display: grid;
+      justify-items: center;
+      gap: 0.25rem;
+      padding: 0.45rem 0.15rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.6rem;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .avail-btn:disabled { opacity: 0.35; cursor: default; }
+
+    .avatar {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(232, 240, 235, 0.18);
+    }
+
+    .line-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .line-empty {
+      display: grid;
+      place-items: center;
+      gap: 0.3rem;
+      padding: 1rem 0.5rem;
+      color: var(--muted);
+      font-size: 0.74rem;
+      border: 1px dashed rgba(232, 240, 235, 0.15);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .line-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      animation: pop-in 0.25s ease;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(-0.35rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .pos {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 50%;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(212, 162, 76, 0.35);
+    }
+
+    .line-item .who {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .line-item .who b {
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tiny-btn {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.68rem;
+    }
+
+    .tiny-btn:hover { color: var(--ink); border-color: rgba(232, 240, 235, 0.3); }
+    .tiny-btn.remove:hover { color: var(--danger); border-color: rgba(211, 110, 101, 0.5); }
+    .tiny-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-start { color: #08251d; background: var(--teal); width: 100%; margin-top: auto; }
+
+    /* production line view */
+    .worker-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .worker-row:hover { border-color: rgba(212, 162, 76, 0.4); }
+
+    .worker-row .who { flex: 1; min-width: 0; }
+
+    .worker-row .who b {
+      display: block;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .worker-row .who small { color: var(--muted); font-size: 0.64rem; }
+
+    .semaforo {
+      flex: none;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(232, 240, 235, 0.07);
+    }
+
+    .semaforo.g { background: var(--green); }
+    .semaforo.y { background: var(--yellow); }
+    .semaforo.r { background: var(--red); animation: pulse-red 1.2s ease infinite; }
+
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(211, 110, 101, 0.15); }
+      50% { box-shadow: 0 0 0 5px rgba(211, 110, 101, 0.35); }
+    }
+
+    .err-mini {
+      flex: none;
+      display: grid;
+      gap: 0.1rem;
+      font-size: 0.58rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .err-mini .g-count { color: var(--red); }
+    .err-mini .m-count { color: var(--muted); }
+
+    /* detail view */
+    .detail-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .detail-head .avatar { width: 2.7rem; height: 2.7rem; }
+
+    .detail-head .who { flex: 1; }
+    .detail-head .who b { display: block; font-size: 0.85rem; }
+    .detail-head .who small { color: var(--muted); font-size: 0.66rem; }
+
+    .err-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .err-row .name {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.75rem;
+    }
+
+    .cat-tag {
+      flex: none;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      border-radius: 6px;
+      padding: 0.16rem 0.4rem;
+    }
+
+    .cat-tag.grave { color: var(--red); background: var(--danger-soft); border: 1px solid rgba(211, 110, 101, 0.4); }
+    .cat-tag.menor { color: var(--yellow); background: rgba(217, 182, 74, 0.12); border: 1px solid rgba(217, 182, 74, 0.35); }
+
+    .stepper {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .stepper .count {
+      min-width: 1.1rem;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-btn {
+      display: grid;
+      place-items: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    .step-btn.plus { color: var(--teal); border-color: rgba(74, 165, 141, 0.4); }
+    .step-btn.minus { color: var(--muted); }
+    .step-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--red);
+      background: var(--danger-soft);
+      border: 1px solid rgba(211, 110, 101, 0.45);
+    }
+
+    .alert-banner.is-visible { display: flex; animation: pop-in 0.25s ease; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 3.4rem;
+      transform: translateX(-50%) translateY(1rem);
+      background: #1e2823;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.72rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translateX(-50%); }
+    .toast.is-alert { color: #f0b3ac; border-color: rgba(211, 110, 101, 0.5); background: #2a1a18; }
+
+    .navbar-android {
+      display: flex;
+      justify-content: center;
+      gap: 2.6rem;
+      padding: 0.5rem 0 0.6rem;
+      color: rgba(232, 240, 235, 0.4);
+      font-size: 0.72rem;
+      border-top: 1px solid rgba(232, 240, 235, 0.06);
+    }
+
+    .view { display: none; flex-direction: column; gap: 0.7rem; flex: 1; }
+    .view.is-active { display: flex; }
+
+    /* ---------- System panel ---------- */
+    .system {
+      width: 100%;
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .panel-head i { color: var(--teal); }
+    .panel-head h3 { margin: 0; font-family: var(--font-display); font-size: 0.95rem; }
+    .panel-head small { margin-left: auto; color: var(--muted); font-size: 0.7rem; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+      gap: 0.5rem;
+    }
+
+    .summary-card {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid rgba(232, 240, 235, 0.07);
+      border-radius: 11px;
+      background: var(--panel-2);
+    }
+
+    .summary-card .avatar { width: 2rem; height: 2rem; }
+    .summary-card b { display: block; font-size: 0.74rem; }
+    .summary-card small { color: var(--muted); font-size: 0.64rem; }
+    .summary-card .semaforo { margin-left: auto; }
+
+    .summary-empty { color: var(--muted); font-size: 0.76rem; }
+
+    .log {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.35rem;
+      max-height: 14rem;
+      overflow-y: auto;
+    }
+
+    .log li {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.74rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid rgba(232, 240, 235, 0.07);
+      border-radius: 9px;
+      background: var(--panel-2);
+      animation: pop-in 0.25s ease;
+    }
+
+    .log .badge { flex: none; font-size: 0.58rem; font-weight: 800; border-radius: 6px; padding: 0.16rem 0.4rem; }
+    .log .badge.grave { color: var(--red); background: var(--danger-soft); }
+    .log .badge.rojo { color: #fff; background: var(--red); }
+    .log time { margin-left: auto; color: var(--muted); font-size: 0.64rem; }
+    .log-empty { color: var(--muted); font-size: 0.76rem; padding: 0.4rem 0.2rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><i class="bi bi-clipboard2-check"></i></span>
+      <div>
+        <h1 data-i18n="page.h1">Calidad en línea de producción — App Android (Java)</h1>
+        <p class="safe-note" data-i18n="page.note">Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.</p>
+      </div>
+    </div>
+    <a class="back-link" href="../index.html#proyectos" data-i18n="page.back" onclick="event.preventDefault(); var href = this.href; window.close(); setTimeout(function () { location.href = href; }, 200);">&larr; Volver al portafolio</a>
+  </header>
+
+  <main class="app">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span id="clock">12:00</span>
+          <span class="cam"></span>
+          <span class="icons">
+            <i class="bi bi-wifi"></i>
+            <i class="bi bi-reception-4"></i>
+            <i class="bi bi-battery-full"></i>
+          </span>
+        </div>
+
+        <div class="appbar">
+          <i class="bi bi-clipboard2-check"></i>
+          <h2 id="appTitle" data-i18n="setup.title">Equipo de hoy</h2>
+          <button class="icon-btn" id="btnBack" type="button" hidden aria-label="Volver">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+        </div>
+
+        <div class="app-body">
+          <!-- View 1: team setup -->
+          <div class="view is-active" id="viewSetup">
+            <p class="hint" data-i18n="setup.hint">Toca un colaborador para agregarlo a la línea en el orden de trabajo.</p>
+
+            <div class="sect-label"><span data-i18n="setup.available">Disponibles</span></div>
+            <div class="avail" id="avail"></div>
+
+            <div class="sect-label">
+              <span data-i18n="setup.lineOrder">Línea (orden de trabajo)</span>
+              <span id="teamCount">0</span>
+            </div>
+            <ul class="line-list" id="teamList"></ul>
+
+            <button class="btn btn-start" id="btnStart" type="button" disabled data-i18n="setup.start">
+              <i class="bi bi-play-circle"></i> Iniciar jornada
+            </button>
+          </div>
+
+          <!-- View 2: production line -->
+          <div class="view" id="viewLine">
+            <div class="alert-banner" id="alertBanner">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span id="alertText"></span>
+            </div>
+            <p class="hint" data-i18n="line.hint">Toca un colaborador para revisar su trabajo y registrar errores.</p>
+            <ul class="line-list" id="workerList"></ul>
+          </div>
+
+          <!-- View 3: worker detail -->
+          <div class="view" id="viewDetail">
+            <div class="detail-head" id="detailHead"></div>
+            <div class="sect-label"><span data-i18n="detail.errTypes">Tipos de error</span></div>
+            <ul class="line-list" id="errList"></ul>
+          </div>
+        </div>
+
+        <div class="navbar-android" aria-hidden="true">
+          <i class="bi bi-caret-left-fill"></i>
+          <i class="bi bi-circle"></i>
+          <i class="bi bi-square"></i>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+
+    <section class="system">
+      <div class="panel">
+        <div class="panel-head">
+          <i class="bi bi-people"></i>
+          <h3 data-i18n="sum.title">Resumen de la jornada</h3>
+          <small data-i18n="sum.note">Semáforo por colaborador</small>
+        </div>
+        <div class="summary-grid" id="summary">
+          <p class="summary-empty" data-i18n="sum.empty">Define el equipo e inicia la jornada para ver el resumen.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <i class="bi bi-bell"></i>
+          <h3 data-i18n="alerts.title">Alertas</h3>
+          <small data-i18n="alerts.note">Errores graves y semáforos en rojo</small>
+        </div>
+        <ul class="log" id="log">
+          <li class="log-empty" id="logEmpty" data-i18n="alerts.empty">Sin alertas por ahora.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) window.location.reload();
+    });
+
+    const LANG = localStorage.getItem("portal-lang") || "en";
+    const I18N = {
+      en: {
+        "page.title": "Demo — Production-line quality (Android / Java)",
+        "page.h1": "Production-line quality — Android app (Java)",
+        "page.note": "Illustrative demo with <strong>fictitious data</strong>. Close representation of the real project — not identical, for confidentiality, privacy, and IP reasons.",
+        "page.back": "&larr; Back to portfolio",
+        "setup.hint": "Tap a worker to add them to the line in working order.",
+        "setup.available": "Available",
+        "setup.lineOrder": "Line (working order)",
+        "setup.start": '<i class="bi bi-play-circle"></i> Start shift',
+        "setup.empty": "No one on the line yet.",
+        "setup.title": "Today's team",
+        "line.title": "Production line",
+        "line.hint": "Tap a worker to review their output and log errors.",
+        "line.position": n => `Station ${n} on the line`,
+        "line.red": (names, plural) => `${names} ${plural ? "are" : "is"} in red`,
+        "detail.errTypes": "Error types",
+        "detail.counts": (g, m) => `Serious errors: ${g} · minor: ${m}`,
+        "cat.grave": "SERIOUS",
+        "cat.menor": "MINOR",
+        "sum.title": "Shift summary",
+        "sum.note": "Traffic light per worker",
+        "sum.empty": "Set up the team and start the shift to see the summary.",
+        "sum.card": (n, g, m) => `Station ${n} · S: ${g} · M: ${m}`,
+        "alerts.title": "Alerts",
+        "alerts.note": "Serious errors and red traffic lights",
+        "alerts.empty": "No alerts yet.",
+        "badge.grave": "SERIOUS",
+        "badge.rojo": "RED",
+        "toast.started": n => `Shift started with ${n} worker${n === 1 ? "" : "s"}`,
+        "toast.grave": name => `Alert: serious error logged — ${name}`,
+        "toast.red": name => `Warning: ${name} turned red (3 serious errors)`,
+        "log.grave": (type, name) => `Serious error: ${type} — ${name}`,
+        "log.red": name => `${name} reached 3 serious errors — traffic light RED`,
+        locale: "en-US",
+        errors: {
+          contaminado: "Contaminated product",
+          peso: "Weight out of range",
+          empaque: "Damaged packaging",
+          etiqueta: "Misaligned label",
+          corte: "Irregular cut",
+          glaseo: "Excess glazing"
+        }
+      },
+      es: {
+        "page.title": "Demo — Calidad en línea de producción (Android / Java)",
+        "page.h1": "Calidad en línea de producción — App Android (Java)",
+        "page.note": "Demo ilustrativa con <strong>datos ficticios</strong>. Representación cercana al proyecto real; no se muestra idéntica por confidencialidad, privacidad y propiedad intelectual.",
+        "page.back": "&larr; Volver al portafolio",
+        "setup.hint": "Toca un colaborador para agregarlo a la línea en el orden de trabajo.",
+        "setup.available": "Disponibles",
+        "setup.lineOrder": "Línea (orden de trabajo)",
+        "setup.start": '<i class="bi bi-play-circle"></i> Iniciar jornada',
+        "setup.empty": "Aún no hay nadie en la línea.",
+        "setup.title": "Equipo de hoy",
+        "line.title": "Línea de producción",
+        "line.hint": "Toca un colaborador para revisar su trabajo y registrar errores.",
+        "line.position": n => `Puesto ${n} de la línea`,
+        "line.red": (names, plural) => `${names} ${plural ? "están" : "está"} en rojo`,
+        "detail.errTypes": "Tipos de error",
+        "detail.counts": (g, m) => `Errores graves: ${g} · menores: ${m}`,
+        "cat.grave": "GRAVE",
+        "cat.menor": "MENOR",
+        "sum.title": "Resumen de la jornada",
+        "sum.note": "Semáforo por colaborador",
+        "sum.empty": "Define el equipo e inicia la jornada para ver el resumen.",
+        "sum.card": (n, g, m) => `Puesto ${n} · G: ${g} · M: ${m}`,
+        "alerts.title": "Alertas",
+        "alerts.note": "Errores graves y semáforos en rojo",
+        "alerts.empty": "Sin alertas por ahora.",
+        "badge.grave": "GRAVE",
+        "badge.rojo": "ROJO",
+        "toast.started": n => `Jornada iniciada con ${n} colaborador${n === 1 ? "" : "es"}`,
+        "toast.grave": name => `Alerta: error grave registrado — ${name}`,
+        "toast.red": name => `Atención: ${name} pasó a rojo (3 errores graves)`,
+        "log.grave": (type, name) => `Error grave: ${type} — ${name}`,
+        "log.red": name => `${name} llegó a 3 errores graves — semáforo en ROJO`,
+        locale: "es-CR",
+        errors: {
+          contaminado: "Producto contaminado",
+          peso: "Peso fuera de rango",
+          empaque: "Empaque dañado",
+          etiqueta: "Etiqueta desalineada",
+          corte: "Corte irregular",
+          glaseo: "Exceso de glaseo"
+        }
+      },
+      pt: {
+        "page.title": "Demo — Qualidade na linha de produção (Android / Java)",
+        "page.h1": "Qualidade na linha de produção — App Android (Java)",
+        "page.note": "Demo ilustrativa com <strong>dados fictícios</strong>. Representação próxima ao projeto real; não é idêntica por confidencialidade, privacidade e propriedade intelectual.",
+        "page.back": "&larr; Voltar ao portfólio",
+        "setup.hint": "Toque em um colaborador para adicioná-lo à linha na ordem de trabalho.",
+        "setup.available": "Disponíveis",
+        "setup.lineOrder": "Linha (ordem de trabalho)",
+        "setup.start": '<i class="bi bi-play-circle"></i> Iniciar jornada',
+        "setup.empty": "Ainda não há ninguém na linha.",
+        "setup.title": "Equipe de hoje",
+        "line.title": "Linha de produção",
+        "line.hint": "Toque em um colaborador para revisar seu trabalho e registrar erros.",
+        "line.position": n => `Posto ${n} da linha`,
+        "line.red": (names, plural) => `${names} ${plural ? "estão" : "está"} no vermelho`,
+        "detail.errTypes": "Tipos de erro",
+        "detail.counts": (g, m) => `Erros graves: ${g} · menores: ${m}`,
+        "cat.grave": "GRAVE",
+        "cat.menor": "MENOR",
+        "sum.title": "Resumo da jornada",
+        "sum.note": "Semáforo por colaborador",
+        "sum.empty": "Monte a equipe e inicie a jornada para ver o resumo.",
+        "sum.card": (n, g, m) => `Posto ${n} · G: ${g} · M: ${m}`,
+        "alerts.title": "Alertas",
+        "alerts.note": "Erros graves e semáforos no vermelho",
+        "alerts.empty": "Sem alertas por enquanto.",
+        "badge.grave": "GRAVE",
+        "badge.rojo": "VERMELHO",
+        "toast.started": n => `Jornada iniciada com ${n} colaborador${n === 1 ? "" : "es"}`,
+        "toast.grave": name => `Alerta: erro grave registrado — ${name}`,
+        "toast.red": name => `Atenção: ${name} passou para o vermelho (3 erros graves)`,
+        "log.grave": (type, name) => `Erro grave: ${type} — ${name}`,
+        "log.red": name => `${name} chegou a 3 erros graves — semáforo no VERMELHO`,
+        locale: "pt-BR",
+        errors: {
+          contaminado: "Produto contaminado",
+          peso: "Peso fora da faixa",
+          empaque: "Embalagem danificada",
+          etiqueta: "Etiqueta desalinhada",
+          corte: "Corte irregular",
+          glaseo: "Excesso de glaciamento"
+        }
+      }
+    };
+
+    const T = Object.assign({}, I18N.en, I18N[LANG] || {});
+    document.documentElement.lang = LANG;
+    document.title = T["page.title"];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (T[k]) el.innerHTML = T[k];
+    });
+    document.getElementById("btnBack").setAttribute("aria-label", LANG === "es" ? "Volver" : LANG === "pt" ? "Voltar" : "Back");
+
+    const EMPLOYEES = [
+      { id: "e1", name: "María Solís", img: "https://i.pravatar.cc/96?img=47" },
+      { id: "e2", name: "José Vargas", img: "https://i.pravatar.cc/96?img=12" },
+      { id: "e3", name: "Ana Rojas", img: "https://i.pravatar.cc/96?img=44" },
+      { id: "e4", name: "Carlos Mora", img: "https://i.pravatar.cc/96?img=59" },
+      { id: "e5", name: "Laura Jiménez", img: "https://i.pravatar.cc/96?img=26" },
+      { id: "e6", name: "Diego Castro", img: "https://i.pravatar.cc/96?img=68" },
+      { id: "e7", name: "Sofía Brenes", img: "https://i.pravatar.cc/96?img=32" },
+      { id: "e8", name: "Luis Chaves", img: "https://i.pravatar.cc/96?img=53" }
+    ];
+
+    const ERROR_TYPES = [
+      { id: "contaminado", cat: "grave" },
+      { id: "peso", cat: "grave" },
+      { id: "empaque", cat: "grave" },
+      { id: "etiqueta", cat: "menor" },
+      { id: "corte", cat: "menor" },
+      { id: "glaseo", cat: "menor" }
+    ].map(t => ({ ...t, name: T.errors[t.id] }));
+
+    const byId = new Map(EMPLOYEES.map(e => [e.id, e]));
+    let team = [];            // ids en orden de trabajo
+    let counts = {};          // id -> { errorTypeId: n }
+    let started = false;
+    let detailId = null;
+    let redAlerted = new Set();
+
+    const $ = id => document.getElementById(id);
+
+    function gravesOf(id) {
+      return ERROR_TYPES.filter(t => t.cat === "grave")
+        .reduce((sum, t) => sum + (counts[id]?.[t.id] || 0), 0);
+    }
+
+    function minorsOf(id) {
+      return ERROR_TYPES.filter(t => t.cat === "menor")
+        .reduce((sum, t) => sum + (counts[id]?.[t.id] || 0), 0);
+    }
+
+    // Semáforo por errores graves: 0 verde, 1-2 amarillo, 3+ rojo
+    function lightOf(id) {
+      const g = gravesOf(id);
+      if (g >= 3) return "r";
+      if (g >= 1) return "y";
+      return "g";
+    }
+
+    function showToast(msg, isAlert) {
+      const toast = $("toast");
+      toast.textContent = msg;
+      toast.classList.toggle("is-alert", !!isAlert);
+      toast.classList.add("is-visible");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    }
+
+    /* ---------- View 1: setup ---------- */
+    function renderSetup() {
+      $("avail").innerHTML = EMPLOYEES.map(e => `
+        <button class="avail-btn" type="button" data-add="${e.id}" ${team.includes(e.id) ? "disabled" : ""}>
+          <img class="avatar" src="${e.img}" alt="" />
+          <span>${e.name}</span>
+        </button>`).join("");
+
+      $("teamCount").textContent = team.length;
+      $("btnStart").disabled = team.length === 0;
+
+      if (!team.length) {
+        $("teamList").innerHTML = `
+          <li class="line-empty">
+            <i class="bi bi-people"></i>
+            <span>${T["setup.empty"]}</span>
+          </li>`;
+        return;
+      }
+
+      $("teamList").innerHTML = team.map((id, idx) => {
+        const e = byId.get(id);
+        return `
+        <li class="line-item">
+          <span class="pos">${idx + 1}</span>
+          <span class="who">
+            <img class="avatar" src="${e.img}" alt="" />
+            <b>${e.name}</b>
+          </span>
+          <button class="tiny-btn" type="button" data-up="${id}" ${idx === 0 ? "disabled" : ""} aria-label="Subir">
+            <i class="bi bi-chevron-up"></i>
+          </button>
+          <button class="tiny-btn" type="button" data-down="${id}" ${idx === team.length - 1 ? "disabled" : ""} aria-label="Bajar">
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <button class="tiny-btn remove" type="button" data-out="${id}" aria-label="Quitar">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </li>`;
+      }).join("");
+    }
+
+    $("viewSetup").addEventListener("click", e => {
+      const add = e.target.closest("[data-add]");
+      const up = e.target.closest("[data-up]");
+      const down = e.target.closest("[data-down]");
+      const out = e.target.closest("[data-out]");
+
+      if (add) team.push(add.dataset.add);
+      if (out) team = team.filter(id => id !== out.dataset.out);
+      if (up) {
+        const i = team.indexOf(up.dataset.up);
+        [team[i - 1], team[i]] = [team[i], team[i - 1]];
+      }
+      if (down) {
+        const i = team.indexOf(down.dataset.down);
+        [team[i], team[i + 1]] = [team[i + 1], team[i]];
+      }
+      if (add || out || up || down) renderSetup();
+    });
+
+    $("btnStart").addEventListener("click", () => {
+      started = true;
+      counts = Object.fromEntries(team.map(id => [id, {}]));
+      redAlerted = new Set();
+      switchView("line");
+      renderLine();
+      renderSummary();
+      showToast(T["toast.started"](team.length));
+    });
+
+    /* ---------- View 2: production line ---------- */
+    function renderLine() {
+      $("workerList").innerHTML = team.map((id, idx) => {
+        const e = byId.get(id);
+        const g = gravesOf(id), m = minorsOf(id);
+        return `
+        <li>
+          <button class="worker-row" type="button" data-open="${id}">
+            <span class="pos">${idx + 1}</span>
+            <img class="avatar" src="${e.img}" alt="" />
+            <span class="who">
+              <b>${e.name}</b>
+              <small>${T["line.position"](idx + 1)}</small>
+            </span>
+            <span class="err-mini">
+              <span class="g-count">G: ${g}</span>
+              <span class="m-count">M: ${m}</span>
+            </span>
+            <span class="semaforo ${lightOf(id)}"></span>
+          </button>
+        </li>`;
+      }).join("");
+
+      const reds = team.filter(id => lightOf(id) === "r");
+      const banner = $("alertBanner");
+      if (reds.length) {
+        $("alertText").textContent = T["line.red"](reds.map(id => byId.get(id).name).join(", "), reds.length > 1);
+        banner.classList.add("is-visible");
+      } else {
+        banner.classList.remove("is-visible");
+      }
+    }
+
+    $("workerList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-open]");
+      if (!btn) return;
+      detailId = btn.dataset.open;
+      switchView("detail");
+      renderDetail();
+    });
+
+    /* ---------- View 3: worker detail ---------- */
+    function renderDetail() {
+      const emp = byId.get(detailId);
+      const g = gravesOf(detailId), m = minorsOf(detailId);
+      $("detailHead").innerHTML = `
+        <img class="avatar" src="${emp.img}" alt="" />
+        <span class="who">
+          <b>${emp.name}</b>
+          <small>${T["detail.counts"](g, m)}</small>
+        </span>
+        <span class="semaforo ${lightOf(detailId)}"></span>`;
+
+      $("errList").innerHTML = ERROR_TYPES.map(t => {
+        const n = counts[detailId]?.[t.id] || 0;
+        return `
+        <li class="err-row">
+          <span class="name">${t.name}</span>
+          <span class="cat-tag ${t.cat}">${t.cat === "grave" ? T["cat.grave"] : T["cat.menor"]}</span>
+          <span class="stepper">
+            <button class="step-btn minus" type="button" data-minus="${t.id}" ${n === 0 ? "disabled" : ""} aria-label="Restar">−</button>
+            <span class="count">${n}</span>
+            <button class="step-btn plus" type="button" data-plus="${t.id}" aria-label="Sumar">+</button>
+          </span>
+        </li>`;
+      }).join("");
+    }
+
+    $("errList").addEventListener("click", e => {
+      const plus = e.target.closest("[data-plus]");
+      const minus = e.target.closest("[data-minus]");
+      if (!plus && !minus) return;
+
+      const typeId = (plus || minus).dataset.plus || (plus || minus).dataset.minus;
+      const type = ERROR_TYPES.find(t => t.id === typeId);
+      const bag = counts[detailId];
+      const prevLight = lightOf(detailId);
+
+      if (plus) bag[typeId] = (bag[typeId] || 0) + 1;
+      if (minus && bag[typeId] > 0) bag[typeId]--;
+
+      renderDetail();
+      renderLine();
+      renderSummary();
+
+      const emp = byId.get(detailId);
+
+      if (plus && type.cat === "grave") {
+        logAlert("grave", T["log.grave"](type.name, emp.name));
+        const light = lightOf(detailId);
+        if (light === "r" && prevLight !== "r" && !redAlerted.has(detailId)) {
+          redAlerted.add(detailId);
+          logAlert("rojo", T["log.red"](emp.name));
+          showToast(T["toast.red"](emp.name), true);
+        } else {
+          showToast(T["toast.grave"](emp.name), true);
+        }
+      }
+
+      if (minus || (plus && type.cat === "menor")) {
+        const light = lightOf(detailId);
+        if (light !== "r") redAlerted.delete(detailId);
+      }
+    });
+
+    /* ---------- Navigation ---------- */
+    function switchView(name) {
+      $("viewSetup").classList.toggle("is-active", name === "setup");
+      $("viewLine").classList.toggle("is-active", name === "line");
+      $("viewDetail").classList.toggle("is-active", name === "detail");
+      $("btnBack").hidden = name === "setup";
+      $("appTitle").textContent =
+        name === "setup" ? T["setup.title"] :
+        name === "line" ? T["line.title"] :
+        byId.get(detailId).name;
+    }
+
+    $("btnBack").addEventListener("click", () => {
+      if ($("viewDetail").classList.contains("is-active")) {
+        switchView("line");
+        renderLine();
+      } else {
+        switchView("setup");
+        renderSetup();
+      }
+    });
+
+    /* ---------- System panel ---------- */
+    function renderSummary() {
+      if (!started || !team.length) return;
+      $("summary").innerHTML = team.map((id, idx) => {
+        const e = byId.get(id);
+        return `
+        <div class="summary-card">
+          <img class="avatar" src="${e.img}" alt="" />
+          <span>
+            <b>${e.name}</b>
+            <small>${T["sum.card"](idx + 1, gravesOf(id), minorsOf(id))}</small>
+          </span>
+          <span class="semaforo ${lightOf(id)}"></span>
+        </div>`;
+      }).join("");
+    }
+
+    function logAlert(kind, msg) {
+      const logEmpty = $("logEmpty");
+      if (logEmpty) logEmpty.remove();
+      const time = new Date().toLocaleTimeString(T.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      $("log").insertAdjacentHTML("afterbegin", `
+        <li>
+          <span class="badge ${kind}">${kind === "rojo" ? T["badge.rojo"] : T["badge.grave"]}</span>
+          <span>${msg}</span>
+          <time>${time}</time>
+        </li>`);
+    }
+
+    function tickClock() {
+      $("clock").textContent = new Date().toLocaleTimeString(T.locale, { hour: "2-digit", minute: "2-digit" });
+    }
+
+    tickClock();
+    setInterval(tickClock, 30000);
+    renderSetup();
+  </script>
+</body>
+</html>
