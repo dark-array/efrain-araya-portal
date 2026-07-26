@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body>
   <div id="top" class="page-top" tabindex="-1"></div>
@@ -25,7 +25,7 @@
         <a href="#stack">Stack</a>
         <a href="#sobre-mi" data-i18n="nav.about">About</a>
         <a href="#proyectos" data-i18n="nav.projects">Projects</a>
-        <a href="#experiencia" data-i18n="nav.experience">Experience</a>
+        <a href="#experiencia" data-i18n="nav.experience">Industries</a>
         <a href="#contacto" class="nav-cta" data-i18n="nav.contact">Contact</a>
       </nav>
       <div class="lang-menu">
@@ -263,22 +263,22 @@
           </div>
         </div>
 
-        <div class="impact reveal">
+        <div class="metrics reveal">
           <div>
-            <p class="impact-num" data-count="4">0</p>
-            <p class="impact-label" data-i18n="impact.l1">years building software</p>
+            <p class="metric-value" data-metric="4">4</p>
+            <p class="metric-label" data-i18n="metric.l1">years building software</p>
           </div>
           <div>
-            <p class="impact-num" data-count="10">0</p>
-            <p class="impact-label" data-i18n="impact.l2">enterprise projects delivered</p>
+            <p class="metric-value" data-metric="17">17</p>
+            <p class="metric-label" data-i18n="metric.l2">enterprise projects delivered</p>
           </div>
           <div>
-            <p class="impact-num" data-count="3">0</p>
-            <p class="impact-label" data-i18n="impact.l3">industries: software, agro & manufacturing</p>
+            <p class="metric-value" data-metric="3">3</p>
+            <p class="metric-label" data-i18n="metric.l3">industries: software, agro & manufacturing</p>
           </div>
           <div>
-            <p class="impact-num" data-count="50">0</p>
-            <p class="impact-label" data-i18n="impact.l4">% less time on key reports</p>
+            <p class="metric-value" data-metric="50">50</p>
+            <p class="metric-label" data-i18n="metric.l4">% less time on key reports</p>
           </div>
         </div>
       </div>
@@ -345,44 +345,114 @@
         </div>
         <div class="projects">
           <article class="project project-compact reveal">
-            <span class="compact-icon" aria-hidden="true"><i class="bi bi-window-stack"></i></span>
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-leaf"></i></span>
             <div class="compact-body">
               <div class="project-top">
-                <h3 data-i18n="p1.title">Enterprise .NET / Blazor platforms</h3>
-                <span class="project-org">Panda Tech</span>
+                <h3 data-i18n="p1.title">Large-scale operations efficiency platform</h3>
+                <span class="project-org" data-i18n="ind.software">Software · enterprise solutions</span>
               </div>
               <p data-i18n="p1.desc">
-                Design and development of systems for enterprise clients with
-                ASP.NET Core, Entity Framework Core, REST APIs, and Blazor
-                Server: architecture, SQL Server evolution, and production
-                releases.
+                Enterprise platform to measure and improve operational efficiency:
+                architecture, delivery, and production rollout with .NET, APIs, and
+                cloud-ready services.
               </p>
               <ul class="project-tags">
                 <li>.NET</li>
-                <li>Blazor Server</li>
-                <li>EF Core</li>
+                <li data-i18n="tag.ops">Operations</li>
                 <li>REST API</li>
                 <li>SQL Server</li>
               </ul>
             </div>
           </article>
           <article class="project project-compact reveal">
-            <span class="compact-icon" aria-hidden="true"><i class="bi bi-rocket-takeoff"></i></span>
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
             <div class="compact-body">
               <div class="project-top">
-                <h3 data-i18n="p2.title">CI/CD and Azure deployments</h3>
-                <span class="project-org">Panda Tech</span>
+                <h3 data-i18n="p14.title">Enterprise business management platform</h3>
+                <span class="project-org" data-i18n="ind.software">Software · enterprise solutions</span>
               </div>
-              <p data-i18n="p2.desc">
-                Pipeline definition, cloud deployments, and continuous delivery
-                practices (Azure DevOps, Docker, Container Apps, Key Vault) to
-                speed up releases and stabilize environments.
+              <p data-i18n="p14.desc">
+                Multi-module business management platform for an enterprise client:
+                workflows, production support, and delivery leadership across
+                estimation and architecture.
               </p>
               <ul class="project-tags">
-                <li>Azure</li>
+                <li>.NET</li>
+                <li>Blazor</li>
+                <li data-i18n="tag.enterprise">Enterprise</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-git"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p2.title">Code review &amp; CI/CD automation</h3>
+                <span class="project-org" data-i18n="ind.software">Software · enterprise solutions</span>
+              </div>
+              <p data-i18n="p2.desc">
+                Automation of code review gates and CI/CD pipelines (Azure DevOps,
+                Docker, Container Apps, Key Vault) to speed releases and harden quality.
+              </p>
+              <ul class="project-tags">
                 <li>Azure DevOps</li>
-                <li>Docker</li>
                 <li>CI/CD</li>
+                <li data-i18n="tag.codereview">Code review</li>
+                <li>Docker</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-clipboard2-data"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p15.title">Test plan &amp; QA estimation control</h3>
+                <span class="project-org" data-i18n="ind.software">Software · enterprise solutions</span>
+              </div>
+              <p data-i18n="p15.desc">
+                System to control and estimate test plans and QA effort — visibility
+                of coverage, load, and delivery risk before go-live.
+              </p>
+              <ul class="project-tags">
+                <li>QA</li>
+                <li data-i18n="tag.testplan">Test plan</li>
+                <li data-i18n="tech.estimation">Estimation</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-bug"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p16.title">Bugs &amp; issues control with CI/CD</h3>
+                <span class="project-org" data-i18n="ind.software">Software · enterprise solutions</span>
+              </div>
+              <p data-i18n="p16.desc">
+                Bug and issue management integrated with CI/CD: track defects from
+                discovery to release gates with clearer ownership and fewer escapes.
+              </p>
+              <ul class="project-tags">
+                <li data-i18n="tag.bugs">Bugs</li>
+                <li data-i18n="tag.issues">Issues</li>
+                <li>CI/CD</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-cloud"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p17.title">Microservices &amp; cloud infrastructure</h3>
+                <span class="project-org" data-i18n="ind.software">Software · enterprise solutions</span>
+              </div>
+              <p data-i18n="p17.desc">
+                Microservices design and cloud infrastructure on Azure: scalable
+                services, secure configuration, and production-ready environments.
+              </p>
+              <ul class="project-tags">
+                <li data-i18n="tag.microservices">Microservices</li>
+                <li>Azure</li>
+                <li>Docker</li>
                 <li>Key Vault</li>
               </ul>
             </div>
@@ -411,13 +481,13 @@
             </div>
             <div class="project-body">
               <div class="project-top">
-                <h3 data-i18n="p3.title">BI dashboard for expenses &amp; purchasing</h3>
-                <span class="project-org">Fertica S.A.</span>
+                <h3 data-i18n="p3.title">BI for purchasing decisions on implements</h3>
+                <span class="project-org" data-i18n="ind.agro">Agro-industry · manufacturing</span>
               </div>
               <p data-i18n="p3.desc">
-                BI dashboard on SAP HANA for expenses and purchasing, with live
-                filters for category, dates, price, currency (USD/CRC), service
-                type, and provider.
+                Data-analysis BI on SAP HANA for purchasing decisions on implements
+                and expenses, with live filters for category, dates, price, currency
+                (USD/CRC), service type, and provider.
               </p>
               <div class="project-platform">
                 <span class="plat-pill"><i class="bi bi-globe2"></i> <span data-i18n="plat.web">Web</span></span>
@@ -466,13 +536,13 @@
             </div>
             <div class="project-body">
               <div class="project-top">
-                <h3 data-i18n="p4.title">Warehouse release request workflow</h3>
-                <span class="project-org">Fertica S.A.</span>
+                <h3 data-i18n="p4.title">Faster warehouse exit tickets</h3>
+                <span class="project-org" data-i18n="ind.agro">Agro-industry · manufacturing</span>
               </div>
               <p data-i18n="p4.desc">
-                Digital warehouse release ticket: the employee requests equipment or
-                materials, the manager approves, and the warehouse dispatches with
-                end-to-end traceability.
+                Digital workflow to speed up article exit tickets: the employee
+                requests equipment or materials, the manager approves, and the
+                warehouse dispatches with end-to-end traceability.
               </p>
               <div class="project-platform">
                 <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
@@ -491,6 +561,42 @@
                   <span data-i18n="demo.open">Try interactive demo</span>
                 </a>
               </div>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p12.title">Security &amp; perimeter management</h3>
+                <span class="project-org" data-i18n="ind.agro">Agro-industry · manufacturing</span>
+              </div>
+              <p data-i18n="p12.desc">
+                System to manage site security and perimeter controls: access,
+                incidents, and operational visibility for plant protection.
+              </p>
+              <ul class="project-tags">
+                <li data-i18n="tag.security">Security</li>
+                <li data-i18n="tag.perimeter">Perimeter</li>
+                <li data-i18n="tag.access">Access</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-envelope-paper"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p13.title">Email automation &amp; digital invoices</h3>
+                <span class="project-org" data-i18n="ind.agro">Agro-industry · manufacturing</span>
+              </div>
+              <p data-i18n="p13.desc">
+                Automation of transactional emails and digital invoice delivery —
+                less manual work, fewer delays, and a clearer paper trail.
+              </p>
+              <ul class="project-tags">
+                <li data-i18n="tag.automation">Automation</li>
+                <li data-i18n="tag.email">E-mail</li>
+                <li data-i18n="tag.invoices">Invoices</li>
+              </ul>
             </div>
           </article>
           <article class="project project-featured reveal">
@@ -517,7 +623,7 @@
             <div class="project-body">
               <div class="project-top">
                 <h3 data-i18n="p5.title">Warehouse inventory Android app (Kotlin)</h3>
-                <span class="project-org">Aquafoods / Grupo ACI</span>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
               </div>
               <p data-i18n="p5.desc">
                 Mobile inventory manager for warehouse entries and exits: barcode
@@ -567,7 +673,7 @@
             <div class="project-body">
               <div class="project-top">
                 <h3 data-i18n="p7.title">Production-line quality app (Java)</h3>
-                <span class="project-org">Aquafoods / Grupo ACI</span>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
               </div>
               <p data-i18n="p7.desc">
                 Android app for line supervisors: build the day's team in working
@@ -618,7 +724,7 @@
             <div class="project-body">
               <div class="project-top">
                 <h3 data-i18n="p8.title">Payroll management with time-clock integration</h3>
-                <span class="project-org">Aquafoods / Grupo ACI</span>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
               </div>
               <p data-i18n="p8.desc">
                 System that pulls punches from the time clock, calculates pay based on
@@ -670,7 +776,7 @@
             <div class="project-body">
               <div class="project-top">
                 <h3 data-i18n="p9.title">Fuel control and asset maintenance</h3>
-                <span class="project-org">Aquafoods / Grupo ACI</span>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
               </div>
               <p data-i18n="p9.desc">
                 Fuel requests with ERP-loaded fuel types per asset, supervisor approval,
@@ -724,13 +830,13 @@
             </div>
             <div class="project-body">
               <div class="project-top">
-                <h3 data-i18n="p6.title">BI and dynamic operational reporting</h3>
-                <span class="project-org">Aquafoods / Grupo ACI</span>
+                <h3 data-i18n="p6.title">Live income &amp; expense control dashboard</h3>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
               </div>
               <p data-i18n="p6.desc">
-                Mix of BI dashboards with dynamic multi-filters and a
-                drag-and-drop report builder: pick the fields you want, load
-                live SQL data, then print or export.
+                Live-view dashboard for income and expense control, plus dynamic
+                multi-filter BI and a drag-and-drop report builder fed by live SQL —
+                print or export when needed.
               </p>
               <div class="project-platform">
                 <span class="plat-hybrid"><i class="bi bi-diagram-2"></i> <span data-i18n="plat.hybrid">Hybrid</span></span>
@@ -752,6 +858,42 @@
               </div>
             </div>
           </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-heart-pulse"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p10.title">Medical appointments &amp; clinical follow-up</h3>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
+              </div>
+              <p data-i18n="p10.desc">
+                Scheduling and medical follow-up for employees: appointments,
+                visit history, and clinical tracking tied to the plant workforce.
+              </p>
+              <ul class="project-tags">
+                <li data-i18n="tag.healthcare">Healthcare</li>
+                <li data-i18n="tag.scheduling">Scheduling</li>
+                <li data-i18n="tag.followup">Follow-up</li>
+              </ul>
+            </div>
+          </article>
+          <article class="project project-compact reveal">
+            <span class="compact-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></span>
+            <div class="compact-body">
+              <div class="project-top">
+                <h3 data-i18n="p11.title">Purchase orders &amp; work orders</h3>
+                <span class="project-org" data-i18n="ind.food">Food manufacturing · aquaculture</span>
+              </div>
+              <p data-i18n="p11.desc">
+                End-to-end management of purchase orders and work orders:
+                request, approval, execution, and cost visibility for plant operations.
+              </p>
+              <ul class="project-tags">
+                <li data-i18n="tag.purchasing">Purchasing</li>
+                <li data-i18n="tag.workorders">Work orders</li>
+                <li>ERP</li>
+              </ul>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -759,82 +901,77 @@
     <section class="section" id="experiencia">
       <div class="container">
         <div class="section-title reveal">
-          <p class="section-label" data-i18n="exp.label">Career</p>
-          <h2 data-i18n="exp.title">Work experience</h2>
+          <p class="section-label" data-i18n="exp.label">Industries</p>
+          <h2 data-i18n="exp.title">What I've owned by industry</h2>
+          <p class="exp-intro" data-i18n="exp.intro">
+            Years in each domain and the responsibilities I carried — so you can
+            see the kind of problems I already know how to solve.
+          </p>
         </div>
-        <ol class="timeline">
-          <li class="timeline-item is-current reveal">
-            <div class="timeline-rail" aria-hidden="true">
-              <span class="timeline-dot"></span>
+        <ul class="industries">
+          <li class="industry-item is-current reveal">
+            <div class="industry-head">
+              <p class="industry-years">1</p>
+              <div>
+                <p class="industry-years-unit" data-i18n="ind.year">year</p>
+                <h3 data-i18n="ind.software">Software · enterprise solutions</h3>
+                <p class="industry-role" data-i18n="ind.sw.role">As Mid / Semi-Sr Tech Lead</p>
+                <p class="industry-projects">
+                  <strong>6</strong>
+                  <span data-i18n="ind.projects">projects delivered</span>
+                </p>
+              </div>
             </div>
-            <div class="timeline-when">
-              <time data-i18n="e1.date">Jul 2025 — Present</time>
-              <span class="status-pill" data-i18n="badge.current">Current</span>
-            </div>
-            <div class="timeline-card">
-              <h3>Mid / Semi-Sr Tech Lead</h3>
-              <p class="company">Panda Tech</p>
-              <ul>
-                <li data-i18n="e1.b1">I lead estimation and planning for enterprise clients.</li>
-                <li data-i18n="e1.b2">I supervise the development team: tasks, follow-up, and quality.</li>
-                <li data-i18n="e1.b3">I define architecture, CI/CD, and deployments on Azure + SQL Server.</li>
-                <li data-i18n="e1.b4">I build with .NET, EF Core, REST APIs, and Blazor Server.</li>
-              </ul>
-            </div>
+            <ul class="industry-roles">
+              <li data-i18n="ind.sw.b1">Lead large-scale operations platforms and enterprise business management delivery.</li>
+              <li data-i18n="ind.sw.b2">Automate code review gates and CI/CD pipelines for faster, safer releases.</li>
+              <li data-i18n="ind.sw.b3">Control test-plan / QA estimation and bugs-issues flow integrated with CI/CD.</li>
+              <li data-i18n="ind.sw.b4">Design microservices and cloud infrastructure on Azure for production scale.</li>
+            </ul>
           </li>
-          <li class="timeline-item reveal">
-            <div class="timeline-rail" aria-hidden="true">
-              <span class="timeline-dot"></span>
+          <li class="industry-item reveal">
+            <div class="industry-head">
+              <p class="industry-years">3</p>
+              <div>
+                <p class="industry-years-unit" data-i18n="ind.years">years</p>
+                <h3 data-i18n="ind.food">Food manufacturing · aquaculture</h3>
+                <p class="industry-role" data-i18n="ind.food.role">From Software Developer to Software Analyst</p>
+                <p class="industry-projects">
+                  <strong>7</strong>
+                  <span data-i18n="ind.projects">projects delivered</span>
+                </p>
+              </div>
             </div>
-            <div class="timeline-when">
-              <time>Feb 2025 — Jul 2025</time>
-            </div>
-            <div class="timeline-card">
-              <h3 data-i18n="e2.title">IT Supervisor</h3>
-              <p class="company">Fertica S.A.</p>
-              <ul>
-                <li data-i18n="e2.b1">Supervised the IT department and technology projects.</li>
-                <li data-i18n="e2.b2">KPI dashboards + ERP: purchasing decisions improved ~40%.</li>
-                <li data-i18n="e2.b3">Workflow automation: −30% management time.</li>
-              </ul>
-            </div>
+            <ul class="industry-roles">
+              <li data-i18n="ind.food.b1">Two Android apps: warehouse inventory and production-line quality.</li>
+              <li data-i18n="ind.food.b2">Fuel management, purchase/work orders, and payroll with ERP integration.</li>
+              <li data-i18n="ind.food.b3">Medical appointments and clinical follow-up for the workforce.</li>
+              <li data-i18n="ind.food.b4">Live income &amp; expense control dashboard with SQL-backed BI and reports.</li>
+              <li data-i18n="ind.food.b5">Measurable impact: ~50% less report time · ~60% fewer data-entry errors · ~30% more ops efficiency.</li>
+            </ul>
           </li>
-          <li class="timeline-item reveal">
-            <div class="timeline-rail" aria-hidden="true">
-              <span class="timeline-dot"></span>
+          <li class="industry-item reveal">
+            <div class="industry-head">
+              <p class="industry-years">&lt;1</p>
+              <div>
+                <p class="industry-years-unit" data-i18n="ind.year">year</p>
+                <h3 data-i18n="ind.agro">Agro-industry · manufacturing</h3>
+                <p class="industry-role" data-i18n="ind.agro.role">As IT Supervisor</p>
+                <p class="industry-projects">
+                  <strong>4</strong>
+                  <span data-i18n="ind.projects">projects delivered</span>
+                </p>
+              </div>
             </div>
-            <div class="timeline-when">
-              <time data-i18n="e3.date">Sep 2022 — Dec 2024</time>
-              <span class="status-pill status-pill-muted" data-i18n="badge.promotion">Promotion</span>
-            </div>
-            <div class="timeline-card">
-              <h3 data-i18n="e3.title">Software Analyst</h3>
-              <p class="company">Aquafoods / Grupo ACI S.A.</p>
-              <ul>
-                <li data-i18n="e3.b1">Solutions in Java, .NET, and Kotlin with Oracle and SQL Server.</li>
-                <li data-i18n="e3.b2">+30% operational efficiency · +50% data volume without degradation.</li>
-                <li data-i18n="e3.b3">SQL reports: −50% reporting time.</li>
-              </ul>
-            </div>
+            <ul class="industry-roles">
+              <li data-i18n="ind.agro.b1">Security and perimeter management for the plant site.</li>
+              <li data-i18n="ind.agro.b2">Faster digital exit tickets for articles leaving the warehouse.</li>
+              <li data-i18n="ind.agro.b3">Automated e-mails and digital invoice delivery.</li>
+              <li data-i18n="ind.agro.b4">Purchasing BI for implements that improved decisions ~40%.</li>
+              <li data-i18n="ind.agro.b5">Four production projects in under a year — density over tenure.</li>
+            </ul>
           </li>
-          <li class="timeline-item reveal">
-            <div class="timeline-rail" aria-hidden="true">
-              <span class="timeline-dot"></span>
-            </div>
-            <div class="timeline-when">
-              <time data-i18n="e4.date">Feb 2022 — Aug 2022</time>
-            </div>
-            <div class="timeline-card">
-              <h3 data-i18n="e4.title">Software Developer</h3>
-              <p class="company">Aquafoods / Grupo ACI S.A.</p>
-              <ul>
-                <li data-i18n="e4.b1">Process automation: −40% execution time.</li>
-                <li data-i18n="e4.b2">Quality Android app (Kotlin): −60% data-entry errors.</li>
-                <li data-i18n="e4.b3">Critical SQL reports for daily operations.</li>
-              </ul>
-            </div>
-          </li>
-        </ol>
+        </ul>
       </div>
     </section>
 
@@ -881,6 +1018,6 @@
     <img class="lightbox-img" alt="" />
   </div>
 
-  <script src="script.js?v=28"></script>
+  <script src="script.js?v=38"></script>
 </body>
 </html>
