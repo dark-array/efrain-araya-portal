@@ -1,4 +1,4 @@
-﻿# Efrain Araya — Portfolio
+# Efrain Araya — Portfolio
 
 Personal site (static HTML/CSS/JS) with interactive demos and a services section.
 
