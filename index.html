@@ -3,8 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Efrain Araya Fuentes — Mid / Semi-Sr Tech Lead. .NET, C#, Azure, SQL Server." />
-  <title>Efrain Araya | Semi-Sr Tech Lead</title>
+  <meta name="description" data-i18n-meta="meta.desc" content="Lead Software Engineer &amp; Cloud Architect in Costa Rica. Enterprise software with .NET, C#, Azure, and SQL Server — architecture, CI/CD, and production go-live." />
+  <meta name="author" content="Efrain Araya Fuentes" />
+  <meta name="theme-color" content="#0c1210" />
+  <title>Efrain Araya | Lead Software Engineer &amp; Cloud Architect</title>
+  <link rel="canonical" href="https://efrainaraya.com/" />
+  <link rel="alternate" hreflang="en" href="https://efrainaraya.com/" />
+  <link rel="alternate" hreflang="es" href="https://efrainaraya.com/?lang=es" />
+  <link rel="alternate" hreflang="pt" href="https://efrainaraya.com/?lang=pt" />
+  <link rel="alternate" hreflang="x-default" href="https://efrainaraya.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Efrain Araya" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://efrainaraya.com/" />
+  <meta property="og:title" content="Efrain Araya | Lead Software Engineer &amp; Cloud Architect" />
+  <meta property="og:description" content="Lead Software Engineer &amp; Cloud Architect in Costa Rica. Architecture, delivery, and production systems with .NET, C#, Azure, and SQL Server." />
+  <meta property="og:image" content="https://efrainaraya.com/assets/avatar.jpg" />
+  <meta property="og:image:alt" content="Efrain Araya Fuentes" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Efrain Araya | Lead Software Engineer &amp; Cloud Architect" />
+  <meta name="twitter:description" content="Lead Software Engineer &amp; Cloud Architect in Costa Rica. Architecture, delivery, and production systems with .NET, C#, Azure, and SQL Server." />
+  <meta name="twitter:image" content="https://efrainaraya.com/assets/avatar.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://efrainaraya.com/#website",
+        "url": "https://efrainaraya.com/",
+        "name": "Efrain Araya",
+        "inLanguage": ["en", "es", "pt"],
+        "publisher": { "@id": "https://efrainaraya.com/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://efrainaraya.com/#person",
+        "name": "Efrain Araya Fuentes",
+        "jobTitle": "Lead Software Engineer & Cloud Architect",
+        "url": "https://efrainaraya.com/",
+        "email": "mailto:earaya.f01@gmail.com",
+        "image": "https://efrainaraya.com/assets/avatar.jpg",
+        "sameAs": [
+          "https://linkedin.com/in/earayaf",
+          "https://github.com/dark-array"
+        ],
+        "address": { "@type": "PostalAddress", "addressCountry": "CR" },
+        "knowsAbout": [".NET", "C#", "Azure", "SQL Server", "ASP.NET Core", "Blazor", "CI/CD", "Cloud Architecture", "Database Design"],
+        "knowsLanguage": ["en", "es", "pt"]
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://efrainaraya.com/#services",
+        "name": "Efrain Araya — Lead Software Engineer & Cloud Architect",
+        "url": "https://efrainaraya.com/#servicios",
+        "areaServed": ["Costa Rica", "Remote"],
+        "founder": { "@id": "https://efrainaraya.com/#person" },
+        "availableLanguage": ["English", "Spanish", "Portuguese"],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Services",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Technical leadership and delivery" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": ".NET and Azure architecture" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "CI/CD and quality engineering" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom operational software" } }
+          ]
+        }
+      }
+    ]
+  }
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,7 +81,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 </head>
 <body>
   <div id="top" class="page-top" tabindex="-1"></div>
@@ -22,6 +91,7 @@
     <a class="logo" href="#top">EA</a>
     <div class="bar-end">
       <nav class="nav" id="nav">
+        <a href="#servicios" data-i18n="nav.services">Services</a>
         <a href="#stack">Stack</a>
         <a href="#sobre-mi" data-i18n="nav.about">About</a>
         <a href="#proyectos" data-i18n="nav.projects">Projects</a>
@@ -68,7 +138,7 @@
     <section class="hero">
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-inner">
-        <p class="hero-eyebrow reveal">Costa Rica</p>
+        <p class="hero-eyebrow reveal" data-i18n="hero.eyebrow">Costa Rica · Remote</p>
         <div class="hero-identity reveal">
           <img
             class="hero-avatar"
@@ -81,19 +151,76 @@
           <h1 class="hero-name">Efrain Araya Fuentes</h1>
         </div>
         <p class="hero-line reveal" data-i18n="hero.line">
-          I build software that earns trust in production — and teams that deliver on time.
+          I lead software that earns trust in production — architecture, delivery, and teams that ship on time.
         </p>
-        <p class="hero-sub reveal">
-          Mid / Semi-Sr Tech Lead · .NET · C# · Azure · SQL Server
+        <p class="hero-sub reveal" data-i18n="hero.sub">
+          Lead Software Engineer &amp; Cloud Architect · .NET · Azure · SQL Server
+        </p>
+        <p class="hero-avail reveal" data-i18n="hero.avail">
+          Open for senior technical leadership, cloud architecture, and production go-live.
         </p>
         <div class="hero-actions reveal">
-          <a class="btn btn-primary" href="#proyectos" data-i18n="hero.ctaProjects">View projects</a>
+          <a class="btn btn-primary" href="#servicios" data-i18n="hero.ctaServices">View services</a>
           <a class="btn btn-ghost" href="#contacto" data-i18n="hero.ctaContact">Let's talk</a>
         </div>
       </div>
-      <a class="scroll-hint" href="#stack" aria-label="Scroll down">
+      <a class="scroll-hint" href="#servicios" aria-label="Scroll down">
         <span></span>
       </a>
+    </section>
+
+    <section class="section" id="servicios">
+      <div class="container">
+        <div class="section-title section-title-services reveal">
+          <p class="section-label" data-i18n="svc.label">Services</p>
+          <div class="section-title-row">
+            <h2 data-i18n="svc.title">What I take on</h2>
+            <p class="svc-intro" data-i18n="svc.intro">
+              I join where delivery is at risk: unclear architecture, slow releases,
+              or software that works in a demo and fails on the floor.
+            </p>
+          </div>
+        </div>
+        <ul class="service-grid">
+          <li class="reveal">
+            <span class="about-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+            <strong data-i18n="svc.1.t">Technical leadership</strong>
+            <span data-i18n="svc.1.d">I own delivery: scope, estimates, client trust, and a team that hits the date.</span>
+          </li>
+          <li class="reveal">
+            <span class="about-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+            <strong data-i18n="svc.2.t">.NET &amp; Azure architecture</strong>
+            <span data-i18n="svc.2.d">APIs, EF Core, SQL Server, Container Apps, Key Vault — designed to survive production.</span>
+          </li>
+          <li class="reveal">
+            <span class="about-icon" aria-hidden="true"><i class="bi bi-arrow-repeat"></i></span>
+            <strong data-i18n="svc.3.t">CI/CD &amp; quality</strong>
+            <span data-i18n="svc.3.d">Azure DevOps pipelines, review gates, test-plan control. Faster releases, fewer escapes.</span>
+          </li>
+          <li class="reveal">
+            <span class="about-icon" aria-hidden="true"><i class="bi bi-gear"></i></span>
+            <strong data-i18n="svc.4.t">Operational systems</strong>
+            <span data-i18n="svc.4.d">Inventory, payroll, quality, fuel, BI. The software plants actually run on.</span>
+          </li>
+        </ul>
+        <ol class="service-steps">
+          <li class="reveal">
+            <p class="service-step-n">01</p>
+            <strong data-i18n="svc.s1.t">Conversation</strong>
+            <span data-i18n="svc.s1.d">30 minutes on the problem, the stack, and the constraint.</span>
+          </li>
+          <li class="reveal">
+            <p class="service-step-n">02</p>
+            <strong data-i18n="svc.s2.t">Proposal</strong>
+            <span data-i18n="svc.s2.d">Architecture, scope, and an honest estimate — before a line of code.</span>
+          </li>
+          <li class="reveal">
+            <p class="service-step-n">03</p>
+            <strong data-i18n="svc.s3.t">Delivery</strong>
+            <span data-i18n="svc.s3.d">Build, harden, go-live, and leave the team able to run it.</span>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <section class="section section-alt" id="stack">
@@ -138,7 +265,7 @@
               </li>
               <li class="tech-item">
                 <i class="devicon-blazor-original colored" aria-hidden="true"></i>
-                <span>Blazor</span>
+                <span>Blazor Server</span>
               </li>
               <li class="tech-item">
                 <i class="devicon-java-plain colored" aria-hidden="true"></i>
@@ -185,6 +312,10 @@
                 <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
                 <span data-i18n="tech.migrations">Migrations</span>
               </li>
+              <li class="tech-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                <span data-i18n="tech.tuning">Query optimization</span>
+              </li>
             </ul>
           </div>
 
@@ -205,6 +336,10 @@
               <li class="tech-item">
                 <i class="bi bi-key-fill" aria-hidden="true"></i>
                 <span>Key Vault</span>
+              </li>
+              <li class="tech-item">
+                <i class="bi bi-database-fill-check" aria-hidden="true"></i>
+                <span>Azure SQL</span>
               </li>
               <li class="tech-item">
                 <i class="devicon-docker-plain colored" aria-hidden="true"></i>
@@ -291,10 +426,10 @@
           <div class="section-title-row">
             <h2 data-i18n="about.title">Code that supports the business</h2>
             <p class="about-intro" data-i18n="about.p1">
-              I'm a Mid / Semi-Sr Tech Lead with 4+ years building enterprise
-              systems with .NET, C#, Azure, and SQL Server. I work where code
-              meets business: architecture, estimation, CI/CD, and hands-on
-              implementation.
+              I'm a Lead Software Engineer and Cloud Architect with 4+ years
+              delivering enterprise systems on .NET, C#, Azure, and SQL Server.
+              I turn business goals into architecture, estimates, CI/CD, and
+              production software — and I lead the team that ships it.
             </p>
           </div>
         </div>
@@ -314,7 +449,7 @@
             <li class="reveal">
               <span class="about-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
               <strong data-i18n="about.k2">Architecture</strong>
-              <span data-i18n="about.v2">APIs, EF Core, Blazor Server, and SQL models that scale.</span>
+              <span data-i18n="about.v2">APIs, EF Core, Blazor Server, Azure SQL, and SQL models that scale.</span>
             </li>
             <li class="reveal">
               <span class="about-icon" aria-hidden="true"><i class="bi bi-cloud-check"></i></span>
@@ -324,7 +459,7 @@
             <li class="reveal">
               <span class="about-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
               <strong data-i18n="about.k4">Leadership</strong>
-              <span data-i18n="about.v4">Technical supervision, estimation, and client relationships.</span>
+              <span data-i18n="about.v4">Team supervision, code review, estimation, and executive stakeholders.</span>
             </li>
           </ul>
         </div>
@@ -915,7 +1050,7 @@
               <div>
                 <p class="industry-years-unit" data-i18n="ind.year">year</p>
                 <h3 data-i18n="ind.software">Software · enterprise solutions</h3>
-                <p class="industry-role" data-i18n="ind.sw.role">As Mid / Semi-Sr Tech Lead</p>
+                <p class="industry-role" data-i18n="ind.sw.role">As Lead Software Engineer &amp; Cloud Architect</p>
                 <p class="industry-projects">
                   <strong>6</strong>
                   <span data-i18n="ind.projects">projects delivered</span>
@@ -923,10 +1058,10 @@
               </div>
             </div>
             <ul class="industry-roles">
-              <li data-i18n="ind.sw.b1">Lead large-scale operations platforms and enterprise business management delivery.</li>
-              <li data-i18n="ind.sw.b2">Automate code review gates and CI/CD pipelines for faster, safer releases.</li>
-              <li data-i18n="ind.sw.b3">Control test-plan / QA estimation and bugs-issues flow integrated with CI/CD.</li>
-              <li data-i18n="ind.sw.b4">Design microservices and cloud infrastructure on Azure for production scale.</li>
+              <li data-i18n="ind.sw.b1">Architect cloud-native .NET, C#, Blazor Server, and REST APIs for enterprise clients.</li>
+              <li data-i18n="ind.sw.b2">Design CI/CD, Azure Container Apps, Key Vault, and Azure SQL for production hosting.</li>
+              <li data-i18n="ind.sw.b3">Engineer SQL Server schemas and query performance for high-throughput workloads.</li>
+              <li data-i18n="ind.sw.b4">Lead discovery with stakeholders: roadmaps, architecture proposals, and honest estimates.</li>
             </ul>
           </li>
           <li class="industry-item reveal">
@@ -935,7 +1070,7 @@
               <div>
                 <p class="industry-years-unit" data-i18n="ind.years">years</p>
                 <h3 data-i18n="ind.food">Food manufacturing · aquaculture</h3>
-                <p class="industry-role" data-i18n="ind.food.role">From Software Developer to Software Analyst</p>
+                <p class="industry-role" data-i18n="ind.food.role">From Software Developer to Software Analyst &amp; Solutions Designer</p>
                 <p class="industry-projects">
                   <strong>7</strong>
                   <span data-i18n="ind.projects">projects delivered</span>
@@ -956,7 +1091,7 @@
               <div>
                 <p class="industry-years-unit" data-i18n="ind.year">year</p>
                 <h3 data-i18n="ind.agro">Agro-industry · manufacturing</h3>
-                <p class="industry-role" data-i18n="ind.agro.role">As IT Supervisor</p>
+                <p class="industry-role" data-i18n="ind.agro.role">As IT Supervisor &amp; Systems Lead</p>
                 <p class="industry-projects">
                   <strong>4</strong>
                   <span data-i18n="ind.projects">projects delivered</span>
@@ -981,8 +1116,8 @@
         <h2 data-i18n="contact.title">Shall we build something solid?</h2>
         <p class="contact-copy" data-i18n="contact.copy">
           Have a system to improve, a process to automate, or a product to
-          build? Let's talk — reviews, delivery, modernization, and tech
-          leadership.
+          build? Costa Rica · remote · EN / ES / PT. Reviews, delivery,
+          modernization, and tech leadership.
         </p>
         <div class="contact-links">
           <a class="btn btn-primary" href="mailto:earaya.f01@gmail.com">
@@ -1018,6 +1153,6 @@
     <img class="lightbox-img" alt="" />
   </div>
 
-  <script src="script.js?v=38"></script>
+  <script src="script.js?v=42"></script>
 </body>
 </html>

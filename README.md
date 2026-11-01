@@ -1,8 +1,8 @@
 ﻿# Efrain Araya — Portfolio
 
-Personal portfolio site (static HTML/CSS/JS) with interactive demos.
+Personal site (static HTML/CSS/JS) with interactive demos and a services section.
 
-**Live:** https://efrainarayapt.online
+**Live:** https://efrainaraya.com
 
 ## Run locally
 
@@ -14,7 +14,7 @@ Open http://localhost:8080
 
 ## Contents
 
-- `index.html` — main portfolio
+- `index.html` — portfolio and services
 - `demos/` — interactive project demos
 - `assets/` — images and favicon
-- `styles.css` / `script.js` — UI and i18n
+- `styles.css` / `script.js` — UI and i18n (EN / ES / PT)
